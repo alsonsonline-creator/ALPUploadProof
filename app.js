@@ -29,7 +29,7 @@ window.deferHeavy=window.deferHeavy||function(k,f){ try{ f(); }catch(e){ console
  * ════════════════════════════════════════════════════════════════════════════ */
 
 // ⬇⬇⬇  I-PASTE DITO ang Web App URL ng deployment mo (nagtatapos sa /exec)  ⬇⬇⬇
-const ALSONS_API_URL = 'https://script.google.com/macros/s/AKfycbyJca0Nm1QMGsSDeFk9PcA5S2lYHUUldIyN5nLOmhQ/dev';
+const ALSONS_API_URL = 'https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec';
 // ⬆⬆⬆  Deploy as: Execute as "Me"  ·  Who has access "Anyone"  ⬆⬆⬆
 
 (function () {
