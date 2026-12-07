@@ -1,1 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spin Tracker</title>
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+</head>
+<body>
+  <h3>Spin Tracker</h3>
+  Bet: <input id="bet" type="number"><br><br>
+  Win: <input id="win" type="number" value="0"><br><br>
+  <label><input id="scatter" type="checkbox"> May Scatter</label><br><br>
+  <button onclick="save()">I-save</button>
+  <p id="msg"></p>
+  <div id="chart" style="width:100%;height:350px"></div>
 
+  <script>
+    // PALITAN ito ng Web App link mo galing sa Apps Script
+    const API = 'PASTE_DITO_ANG_WEB_APP_LINK';
+
+    google.charts.load('current', {packages: ['corechart']});
+    google.charts.setOnLoadCallback(load);
+
+    async function load() {
+      try {
+        const res = await fetch(API);
+        draw(await res.json());
+      } catch (e) { msg.textContent = 'Error: ' + e; }
+    }
+
+    async function save() {
+      msg.textContent = 'Sine-save...';
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: JSON.stringify({
+            bet: Number(bet.value),
+            win: Number(win.value),
+            scatter: scatter.checked
+          })
+        });
+        draw(await res.json());
+        msg.textContent = 'Na-save!';
+      } catch (e) { msg.textContent = 'Error: ' + e; }
+    }
+
+    function draw(rows) {
+      const data = google.visualization.arrayToDataTable([['Spin #', 'Net'], ...rows]);
+      new google.visualization.ScatterChart(document.getElementById('chart'))
+        .draw(data, {legend: 'none', hAxis: {title: 'Spin #'}, vAxis: {title: 'Net'}});
+    }
+  </script>
+</body>
+</html>
