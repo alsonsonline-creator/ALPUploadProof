@@ -1,55 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="tl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spin Tracker</title>
   <script src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: auto; padding: 12px; }
+    input[type=number] { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; margin: 4px 0 10px; }
+    button { padding: 10px 14px; font-size: 16px; margin: 4px 4px 4px 0; }
+    #stats { margin: 12px 0; line-height: 1.6; }
+  </style>
 </head>
 <body>
   <h3>Spin Tracker</h3>
-  Bet: <input id="bet" type="number"><br><br>
-  Win: <input id="win" type="number" value="0"><br><br>
+
+  Bet:
+  <input id="bet" type="number" inputmode="decimal">
+  Win:
+  <input id="win" type="number" inputmode="decimal" value="0">
   <label><input id="scatter" type="checkbox"> May Scatter</label><br><br>
+
   <button onclick="save()">I-save</button>
+  <button onclick="undo()">Burahin ang huli</button>
   <p id="msg"></p>
+
+  <div id="stats"></div>
   <div id="chart" style="width:100%;height:350px"></div>
 
+  <button onclick="exportCsv()">I-download (CSV)</button>
+  <button onclick="resetAll()">Burahin lahat</button>
+
   <script>
-    // PALITAN ito ng Web App link mo galing sa Apps Script
-    const API = 'PASTE_DITO_ANG_WEB_APP_LINK';
+    const KEY = 'spins';
+    let spins = [];
+    let chartReady = false;
 
-    google.charts.load('current', {packages: ['corechart']});
-    google.charts.setOnLoadCallback(load);
+    try { spins = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { spins = []; }
 
-    async function load() {
-      try {
-        const res = await fetch(API);
-        draw(await res.json());
-      } catch (e) { msg.textContent = 'Error: ' + e; }
+    google.charts.load('current', { packages: ['corechart'] });
+    google.charts.setOnLoadCallback(() => { chartReady = true; refresh(); });
+
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(spins)); }
+      catch (e) { msg.textContent = 'Hindi ma-save sa browser mo.'; }
     }
 
-    async function save() {
-      msg.textContent = 'Sine-save...';
-      try {
-        const res = await fetch(API, {
-          method: 'POST',
-          headers: {'Content-Type': 'text/plain;charset=utf-8'},
-          body: JSON.stringify({
-            bet: Number(bet.value),
-            win: Number(win.value),
-            scatter: scatter.checked
-          })
-        });
-        draw(await res.json());
-        msg.textContent = 'Na-save!';
-      } catch (e) { msg.textContent = 'Error: ' + e; }
+    function save() {
+      const b = Number(bet.value);
+      const w = Number(win.value) || 0;
+      if (!(b > 0)) { msg.textContent = 'Ilagay muna ang Bet.'; return; }
+      spins.push({ t: Date.now(), bet: b, win: w, scatter: scatter.checked });
+      persist();
+      win.value = 0;
+      scatter.checked = false;
+      msg.textContent = 'Na-save!';
+      refresh();
     }
 
-    function draw(rows) {
-      const data = google.visualization.arrayToDataTable([['Spin #', 'Net'], ...rows]);
-      new google.visualization.ScatterChart(document.getElementById('chart'))
-        .draw(data, {legend: 'none', hAxis: {title: 'Spin #'}, vAxis: {title: 'Net'}});
+    function undo() {
+      if (!spins.length) return;
+      spins.pop();
+      persist();
+      msg.textContent = 'Nabura ang huling spin.';
+      refresh();
+    }
+
+    function resetAll() {
+      if (!confirm('Burahin ang lahat ng spin?')) return;
+      spins = [];
+      persist();
+      refresh();
+    }
+
+    function exportCsv() {
+      const lines = ['spin,oras,bet,win,scatter,net'];
+      spins.forEach((s, i) => lines.push(
+        [i + 1, new Date(s.t).toISOString(), s.bet, s.win, s.scatter ? 1 : 0, s.win - s.bet].join(',')
+      ));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'spins.csv';
+      a.click();
+    }
+
+    function refresh() {
+      const n = spins.length;
+      const totalBet = spins.reduce((a, s) => a + s.bet, 0);
+      const totalWin = spins.reduce((a, s) => a + s.win, 0);
+      const scatters = spins.filter(s => s.scatter).length;
+      const rtp = totalBet ? (totalWin / totalBet * 100).toFixed(1) : '0.0';
+      const freq = scatters ? '1 sa bawat ' + (n / scatters).toFixed(1) + ' spins' : 'wala pa';
+      stats.innerHTML =
+        'Spins: <b>' + n + '</b><br>' +
+        'Kabuuang Bet: <b>' + totalBet.toFixed(2) + '</b> | Kabuuang Win: <b>' + totalWin.toFixed(2) + '</b><br>' +
+        'Net: <b>' + (totalWin - totalBet).toFixed(2) + '</b> | RTP mo: <b>' + rtp + '%</b><br>' +
+        'Scatter: <b>' + scatters + '</b> (' + freq + ')';
+      draw();
+    }
+
+    function draw() {
+      if (!chartReady) return;
+      const rows = [];
+      let cum = 0;
+      spins.forEach((s, i) => {
+        const net = s.win - s.bet;
+        cum += net;
+        rows.push([i + 1, net, cum]);
+      });
+      if (!rows.length) rows.push([0, 0, 0]);
+      const data = google.visualization.arrayToDataTable(
+        [['Spin #', 'Net bawat spin', 'Kabuuang net'], ...rows]
+      );
+      new google.visualization.ScatterChart(document.getElementById('chart')).draw(data, {
+        legend: { position: 'bottom' },
+        hAxis: { title: 'Spin #' },
+        vAxis: { title: 'Net' }
+      });
     }
   </script>
 </body>
