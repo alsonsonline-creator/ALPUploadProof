@@ -28,6 +28,12 @@ iframe{display:block;width:100%;height:100%;border:0;touch-action:pan-x pan-y}
   allow="camera; clipboard-write; fullscreen; autoplay" allowfullscreen></iframe>
 <button id="install" hidden>I-install ang app</button>
 <script>
+window.addEventListener('wheel', function (e) {
+  if (e.ctrlKey) e.preventDefault();
+}, { passive: false, capture: true });
+window.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_'].indexOf(e.key) !== -1) e.preventDefault();
+}, true);
 ['gesturestart', 'gesturechange'].forEach(function (n) {
   document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false });
 });
