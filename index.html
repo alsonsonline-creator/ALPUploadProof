@@ -85,6 +85,7 @@ function setTheme(c) {
 }
 try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
 window.addEventListener('message', function (e) {
+  if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-reload') location.reload();
   if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-theme') { ready(); setTheme(e.data.color); }
 });
 </script>
