@@ -44,7 +44,7 @@ var API_ALLOWED_ = [
   'getProfilePictures', 'getPromodiserNamesForAssistedBy', 'getQuickSyncData',
   'getRecordForEdit', 'getRecordImages', 'getRecordViewBundle',
   'getRecordsByStatus', 'getSheetData', 'getSheetDataIfChanged',
-  'getSystemSettings', 'getSystemUpdates', 'getThumbBatch', 'getUiBundle',
+  'getSystemSettings', 'getSystemUpdates', 'getThumbBatch', 'getUiBundle', 'warmUp',
   'markAsCompleted', 'markAsRead', 'markAsUploaded',
   'pingUserPresence', 'reactivateSalesAgent', 'registerSalesAgent',
   'removeMyProfilePic', 'requestPasswordReset', 'revertStatus',
@@ -84,3 +84,6 @@ function getUiBundle() {
   try { build = computeAutoBuild_(html) || ''; } catch (e) {}
   return { build: build, html: html };
 }
+
+/** warmUp — walang ginagawa; tinatawag ng GitHub loader sa simula para gising na ang Apps Script bago mag-validate ng session. */
+function warmUp() { return true; }
