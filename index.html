@@ -22,12 +22,18 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:pan-x pan-y}
 iframe{display:block;width:100%;height:100%;border:0;touch-action:pan-x pan-y}
 #install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:#dc2626;color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
 body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:#dc2626}
+#ldr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:inherit;color:#fff;font:600 15px system-ui,sans-serif}
+#ldr[hidden]{display:none}
+#ldr img{width:96px;height:96px}
+#ldr i{width:32px;height:32px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <iframe title="Alson's Trading"
   src="https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec"
   allow="camera; clipboard-write; fullscreen; autoplay" allowfullscreen></iframe>
+<div id="ldr"><img src="icon-192.png?v=2" alt=""><i></i><span>Loading…</span></div>
 <button id="install" hidden>I-install ang app</button>
 <script>
 window.addEventListener('wheel', function (e) {
@@ -48,6 +54,10 @@ btn.onclick = function () { btn.hidden = true; prompt_.prompt(); };
 window.addEventListener('appinstalled', function () { btn.hidden = true; });
 </script>
 <script>
+var ldr = document.getElementById('ldr');
+function ready() { ldr.hidden = true; }
+document.querySelector('iframe').addEventListener('load', function () { setTimeout(ready, 8000); });
+setTimeout(ready, 30000);
 function setTheme(c) {
   if (!/^#[0-9a-f]{6}$/i.test(c || '')) return;
   document.querySelector('meta[name="theme-color"]').content = c;
@@ -56,7 +66,7 @@ function setTheme(c) {
 }
 try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
 window.addEventListener('message', function (e) {
-  if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-theme') setTheme(e.data.color);
+  if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-theme') { ready(); setTheme(e.data.color); }
 });
 </script>
 </body>
