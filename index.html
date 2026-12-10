@@ -22,18 +22,36 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:pan-x pan-y}
 iframe{display:block;width:100%;height:100%;border:0;touch-action:pan-x pan-y}
 #install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:#dc2626;color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
 body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:#dc2626}
-#ldr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:inherit;color:#fff;font:600 15px system-ui,sans-serif}
-#ldr[hidden]{display:none}
-#ldr img{width:96px;height:96px}
-#ldr i{width:32px;height:32px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .9s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
+#ldr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overflow:hidden;text-align:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background-color:inherit;background-image:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,transparent 40%,rgba(0,0,0,.5));transition:opacity .6s,visibility .6s}
+#ldr.done{opacity:0;visibility:hidden}
+.orb{position:relative;width:clamp(130px,34vmin,190px);aspect-ratio:1;display:grid;place-items:center}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 20%,#fde68a,#fff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1.2s linear infinite}
+.orb b{position:absolute;inset:12%;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:ring 2s ease-out infinite}
+.orb b+b{animation-delay:1s}
+.orb img{width:66%;height:66%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));animation:float 2.4s ease-in-out infinite}
+#ldr h1{margin:30px 0 4px;font:800 clamp(1.4rem,6.5vw,2.4rem) Georgia,serif;letter-spacing:.04em;background:linear-gradient(100deg,#fff 35%,#fbbf24 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.2s linear infinite}
+#ldr p{margin:0;font-size:clamp(.8rem,3.4vw,1rem);letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.bar{width:min(260px,70vw);height:5px;margin-top:26px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.bar i{display:block;width:40%;height:100%;border-radius:9px;background:linear-gradient(90deg,#fbbf24,#fff);animation:slide 1.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.55);opacity:0}}
+@keyframes float{50%{transform:translateY(-8px) scale(1.04)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:-66% 0}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (max-height:480px){.orb{width:100px}#ldr h1{margin-top:14px}.bar{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.orb b,.orb img,#ldr h1{animation:none}}
 </style>
 </head>
 <body>
 <iframe title="Alson's Trading"
   src="https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec"
   allow="camera; clipboard-write; fullscreen; autoplay" allowfullscreen></iframe>
-<div id="ldr"><img src="icon-192.png?v=2" alt=""><i></i><span>Loading…</span></div>
+<div id="ldr">
+  <div class="orb"><b></b><b></b><img src="icon-192.png?v=2" alt=""></div>
+  <h1>ALSON’S TRADING</h1>
+  <p>Lipa City Branch</p>
+  <div class="bar"><i></i></div>
+</div>
 <button id="install" hidden>I-install ang app</button>
 <script>
 window.addEventListener('wheel', function (e) {
@@ -55,7 +73,7 @@ window.addEventListener('appinstalled', function () { btn.hidden = true; });
 </script>
 <script>
 var ldr = document.getElementById('ldr');
-function ready() { ldr.hidden = true; }
+function ready() { ldr.classList.add('done'); }
 document.querySelector('iframe').addEventListener('load', function () { setTimeout(ready, 8000); });
 setTimeout(ready, 30000);
 function setTheme(c) {
