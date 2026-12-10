@@ -10,6 +10,8 @@
  *  3. Kopyahin ang Web App URL (…/exec) at i-paste sa ALSONS_API_URL sa itaas ng app.js.
  *  4. Tuwing may babaguhin sa Code.gs/Api.gs: Deploy → Manage deployments → Edit → New version.
  *
+ * (v2) May getUiBundle na: kinukuha ng GitHub loader ang pinakabagong Index.html mula rito, kaya Apps Script lang ang ia-update.
+ *
  * Ang mga function lang sa API_ALLOWED_ ang puwedeng tawagin ng website. Ang mga function na
  * nagtatapos sa "_" (private) at ang mga maintenance function ay HINDI naka-expose.
  */
@@ -42,7 +44,7 @@ var API_ALLOWED_ = [
   'getProfilePictures', 'getPromodiserNamesForAssistedBy', 'getQuickSyncData',
   'getRecordForEdit', 'getRecordImages', 'getRecordViewBundle',
   'getRecordsByStatus', 'getSheetData', 'getSheetDataIfChanged',
-  'getSystemSettings', 'getSystemUpdates', 'getThumbBatch',
+  'getSystemSettings', 'getSystemUpdates', 'getThumbBatch', 'getUiBundle',
   'markAsCompleted', 'markAsRead', 'markAsUploaded',
   'pingUserPresence', 'reactivateSalesAgent', 'registerSalesAgent',
   'removeMyProfilePic', 'requestPasswordReset', 'revertStatus',
@@ -70,4 +72,15 @@ function doPost(e) {
     out = { ok: false, error: String(err && err.message ? err.message : err) };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * getUiBundle — ibinabalik ang pinakabagong Index.html (+ build hash) para sa GitHub loader.
+ * Sa Apps Script mo lang ia-update ang Index.html; pagkatapos ng "New version", ito na ang makikita sa GitHub site.
+ */
+function getUiBundle() {
+  var html = HtmlService.createHtmlOutputFromFile('Index').getContent();
+  var build = '';
+  try { build = computeAutoBuild_(html) || ''; } catch (e) {}
+  return { build: build, html: html };
 }
