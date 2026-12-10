@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ALSON'S TRADING - Lipa City Branch</title>
 
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
@@ -14,12 +14,14 @@
 <meta name="theme-color" content="#dc2626">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alson's Trading">
 
 <style>
 html,body{margin:0;height:100%;overflow:hidden;touch-action:pan-x pan-y}
 iframe{display:block;width:100%;height:100%;border:0;touch-action:pan-x pan-y}
 #install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:#dc2626;color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
+body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:#dc2626}
 </style>
 </head>
 <body>
@@ -44,6 +46,18 @@ window.addEventListener('beforeinstallprompt', function (e) {
 });
 btn.onclick = function () { btn.hidden = true; prompt_.prompt(); };
 window.addEventListener('appinstalled', function () { btn.hidden = true; });
+</script>
+<script>
+function setTheme(c) {
+  if (!/^#[0-9a-f]{6}$/i.test(c || '')) return;
+  document.querySelector('meta[name="theme-color"]').content = c;
+  document.body.style.background = c;
+  try { localStorage.setItem('hcTheme', c); } catch (e) {}
+}
+try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
+window.addEventListener('message', function (e) {
+  if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-theme') setTheme(e.data.color);
+});
 </script>
 </body>
 </html>
