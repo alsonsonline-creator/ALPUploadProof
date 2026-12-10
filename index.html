@@ -129,6 +129,9 @@ function refresher(apiUrl) {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(run, 2000); });
 }
 
+/* ⚡ Gisingin agad ang Apps Script (parallel sa pag-load ng UI) para mabilis ang pag-restore ng session */
+try { fetch(ALSONS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"fn":"warmUp","args":[]}', redirect: 'follow' }).catch(function () {}); } catch (e) {}
+
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var fresh = /[?&]fresh=1\b/.test(location.search);
