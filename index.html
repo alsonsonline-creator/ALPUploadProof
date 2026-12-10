@@ -2,177 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Alson's Trading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALSON'S TRADING - Lipa City Branch</title>
+
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="manifest" href="manifest.json?v=2">
+
 <meta name="theme-color" content="#dc2626">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alson's Trading">
-<link rel="icon" type="image/png" href="https://i.imgur.com/qWzJi7u.png">
-<link rel="apple-touch-icon" href="https://i.imgur.com/qWzJi7u.png">
+
 <style>
-html,body{margin:0;height:100%;background:#7f1d1d;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#ldr{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;box-sizing:border-box;background:linear-gradient(160deg,#dc2626,#7f1d1d)}
-#ldr img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-#ldr .sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:s 0.9s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
-#ldr p{margin:0;font-size:.95rem;opacity:.9;max-width:420px}
-#ldr button{background:#fff;color:#b91c1c;border:0;border-radius:10px;padding:11px 20px;font:600 1rem inherit;cursor:pointer}
-#ldr .err{display:none;flex-direction:column;align-items:center;gap:12px}
+html,body{margin:0;height:100%;overflow:hidden}
+iframe{display:block;width:100%;height:100%;border:0}
+#install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:#dc2626;color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
 </style>
 </head>
 <body>
-<div id="ldr">
-  <img src="https://i.imgur.com/qWzJi7u.png" alt="">
-  <div class="sp" id="ldrSp"></div>
-  <p id="ldrTx">Loading Alson's Trading…</p>
-  <div class="err" id="ldrErr"><p id="ldrMsg"></p><button onclick="location.reload()">Retry</button></div>
-</div>
+<iframe title="Alson's Trading"
+  src="https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec"
+  allow="camera; clipboard-write; fullscreen; autoplay" allowfullscreen></iframe>
+<button id="install" hidden>I-install ang app</button>
 <script>
-/* ═══════════════════════════════════════════════════════════════════════════════════════════
- * ALSON'S TRADING — GITHUB LOADER (hindi mo na ito kailangang galawin kahit may bagong features)
- * Kinukuha nito ang pinakabagong Index.html mula sa Apps Script (getUiBundle sa Api.gs) at ito ang ipinapakita.
- * Ang tanging puwedeng palitan dito: ang URL sa ibaba, kapag nag-"New deployment" ka (bagong /exec URL).
- * ═══════════════════════════════════════════════════════════════════════════════════════════ */
-var ALSONS_API_URL = "https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec";
-
-/* google.script.run → POST sa Apps Script Web App (Api.gs doPost). Ini-inject din ito sa mismong UI. */
-function bridge(apiUrl) {
-  if (window.google && window.google.script && window.google.script.run && !window.__ALSONS_REMOTE__) return;
-  window.__ALSONS_REMOTE__ = true;
-  var READ_ONLY = /^(get|check|validate|ping|test|adminGet|adminList|adminPreview)/;
-  function post(fn, args) {
-    return fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' })
-      .then(function (res) {
-        return res.text().then(function (t) {
-          var j;
-          try { j = JSON.parse(t); } catch (e) { var er = new Error('Invalid server response (HTTP ' + res.status + '). Tiyaking naka-deploy ang Web App bilang "Anyone" at tama ang URL.'); er.__server = true; throw er; }
-          return j;
-        });
-      })
-      .then(function (j) {
-        if (!j || j.ok !== true) { var e2 = new Error((j && j.error) || 'Server error'); e2.__server = true; throw e2; }
-        return j.result;
-      });
-  }
-  function exec(fn, args, ok, fail, user) {
-    var left = READ_ONLY.test(fn) ? 2 : 0;
-    (function attempt() {
-      post(fn, args).then(function (r) {
-        if (ok) { try { ok(r, user); } catch (e) { console.error(e); } }
-      }, function (err) {
-        if (!err.__server && left > 0) { left--; return setTimeout(attempt, left ? 1200 : 400); }
-        if (fail) { try { fail(err, user); } catch (e) { console.error(e); } }
-        else console.error('google.script.run.' + fn + ' failed:', err);
-      });
-    })();
-  }
-  function runner(ok, fail, user) {
-    return new Proxy({}, { get: function (_, name) {
-      if (typeof name !== 'string' || name === 'then') return undefined;
-      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail, user); };
-      if (name === 'withFailureHandler') return function (f) { return runner(ok, f, user); };
-      if (name === 'withUserObject') return function (o) { return runner(ok, fail, o); };
-      return function () { exec(name, Array.prototype.slice.call(arguments), ok, fail, user); };
-    } });
-  }
-  window.google = window.google || {};
-  window.google.script = {
-    run: runner(null, null, undefined),
-    history: {
-      replace: function (s, p, hash) { try { history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : '')); } catch (e) {} },
-      push: function (s, p, hash) { try { history.pushState(null, '', location.pathname + location.search + (hash ? '#' + hash : '')); } catch (e) {} },
-      setChangeHandler: function () {}
-    },
-    url: { getLocation: function (cb) { try { cb({ hash: String(location.hash || '').replace(/^#/, ''), parameter: {}, parameters: {}, queryString: String(location.search || '').replace(/^\?/, '') }); } catch (e) { console.error(e); } } },
-    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } }
-  };
-}
-
-/* Cache ng UI sa IndexedDB (para instant ang susunod na bukas) */
-function idbOpen() {
-  return new Promise(function (res, rej) {
-    try {
-      var r = indexedDB.open('alsons-ui', 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
-      r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { rej(r.error); };
-    } catch (e) { rej(e); }
-  });
-}
-function kvGet(k) {
-  return idbOpen().then(function (db) { return new Promise(function (res) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); }, function () { return null; });
-}
-function kvSet(k, v) {
-  return idbOpen().then(function (db) { return new Promise(function (res) { var t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; }); }, function () { return false; });
-}
-
-/* Tumatakbo sa loob ng UI: kapag may mas bagong build sa server, i-download nang tahimik para bago na agad sa susunod na bukas */
-function refresher(apiUrl) {
-  var busy = false;
-  function run() {
-    if (busy) return;
-    busy = true;
-    kvGet('bundle').then(function (cur) {
-      google.script.run.withFailureHandler(function () { busy = false; }).withSuccessHandler(function (b) {
-        if (!b || (cur && cur.build === b && cur.url === apiUrl)) { busy = false; return; }
-        google.script.run.withFailureHandler(function () { busy = false; }).withSuccessHandler(function (r) {
-          if (r && r.html) kvSet('bundle', { build: r.build || b, html: r.html, url: apiUrl, ts: Date.now() });
-          setTimeout(function () { busy = false; }, 60000);
-        }).getUiBundle();
-      }).getAppBuild();
-    });
-  }
-  setTimeout(run, 6000);
-  setInterval(run, 90000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(run, 2000); });
-}
-
-/* ⚡ Gisingin agad ang Apps Script (parallel sa pag-load ng UI) para mabilis ang pag-restore ng session */
-try { fetch(ALSONS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"fn":"warmUp","args":[]}', redirect: 'follow' }).catch(function () {}); } catch (e) {}
-
-(function () {
-  var $ = function (i) { return document.getElementById(i); };
-  var fresh = /[?&]fresh=1\b/.test(location.search);
-
-  function fail(msg) {
-    $('ldrSp').style.display = 'none'; $('ldrTx').style.display = 'none';
-    $('ldrMsg').textContent = msg; $('ldrErr').style.display = 'flex';
-  }
-
-  function render(b) {
-    var inj = '<script>var ALSONS_API_URL=' + JSON.stringify(ALSONS_API_URL) + ';(' + bridge.toString() + ')(ALSONS_API_URL);' +
-      'window.__APP_BUILD__=' + JSON.stringify(String(b.build || '')) + ';' +
-      [idbOpen, kvGet, kvSet].map(String).join(';') + ';(' + refresher.toString() + ')(ALSONS_API_URL);<' + '/script>';
-    var html = String(b.html), m = /<head[^>]*>/i.exec(html);
-    html = m ? html.slice(0, m.index + m[0].length) + inj + html.slice(m.index + m[0].length) : inj + html;
-    document.open(); document.write(html); document.close();
-  }
-
-  function download(cached) {
-    bridge(ALSONS_API_URL);
-    google.script.run
-      .withFailureHandler(function (e) {
-        if (cached) return;
-        var m = String(e && e.message || e);
-        if (/Unknown function.*getUiBundle|getUiBundle/i.test(m)) m = 'Wala pa ang getUiBundle sa Api.gs (o hindi pa na-deploy ang New version). Idagdag ito sa Api.gs, tapos Deploy → Manage deployments → Edit → New version.';
-        fail('Hindi ma-load ang app: ' + m);
-      })
-      .withSuccessHandler(function (r) {
-        if (!r || !r.html) { if (!cached) fail('Walang laman ang sagot ng server (getUiBundle).'); return; }
-        var rec = { build: r.build || '', html: r.html, url: ALSONS_API_URL, ts: Date.now() };
-        kvSet('bundle', rec);
-        if (!cached) render(rec);
-      })
-      .getUiBundle();
-  }
-
-  (fresh ? Promise.resolve(null) : kvGet('bundle')).then(function (c) {
-    if (c && c.html && c.url === ALSONS_API_URL) { render(c); return; }   // instant: cached UI; ang refresher sa loob ang magpapa-bago nito
-    download(false);
-  });
-})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+var btn = document.getElementById('install'), prompt_;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); prompt_ = e; btn.hidden = false;
+});
+btn.onclick = function () { btn.hidden = true; prompt_.prompt(); };
+window.addEventListener('appinstalled', function () { btn.hidden = true; });
 </script>
 </body>
 </html>
