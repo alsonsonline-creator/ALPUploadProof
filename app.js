@@ -1,149 +1,67 @@
-/* ============================================================================
- * Alson's Trading — Document Merger Pro  ·  app.js
- * Galing sa Index.html (Apps Script) → hinati sa index.html + app.js para sa GitHub Pages.
- * Lahat ng dating <script> blocks ay nakalagay dito ayon sa orihinal na pagkakasunod-sunod.
- * ============================================================================ */
-/* ----- [early] perfGuardEarly (orig. Index.html lines 9922-9938) ----- */
-/* Fallback: kung hindi pa na-load ang Perf Shield, tumatakbo agad ang ipinagpapaliban na gawain (hindi mag-e-error ang sync) */
-window.deferHeavy=window.deferHeavy||function(k,f){ try{ f(); }catch(e){ console.error(e); } };
-/* Ang maiikling UI timer (<=1s: orasan, progress, badge) ay hindi na tatakbo habang nakatago ang tab/app — iwas ipon at lag pagbalik. */
-(function(){
-  try{
-    var _si=window.setInterval;
-    window.setInterval=function(fn,ms){
-      if(typeof fn==='function' && typeof ms==='number' && ms<=1000 && arguments.length<=2){
-        var w=function(){ if(document.hidden) return; return fn.apply(this,arguments); };
-        return _si.call(window,w,ms);
-      }
-      return _si.apply(window,arguments);
-    };
-  }catch(e){}
-})();
-
-/* ════════════════════════════════════════════════════════════════════════════
- *  GITHUB PAGES  ⇄  GOOGLE APPS SCRIPT BRIDGE
- *  Pinapalitan nito ang `google.script.run` / `google.script.history` /
- *  `google.script.url` ng Apps Script para gumana ang buong app sa labas ng
- *  Apps Script (GitHub Pages). Lahat ng tawag ay napupunta sa Web App URL mo
- *  (Api.gs → doPost) sa pamamagitan ng fetch().
- * ════════════════════════════════════════════════════════════════════════════ */
-
-// ⬇⬇⬇  I-PASTE DITO ang Web App URL ng deployment mo (nagtatapos sa /exec)  ⬇⬇⬇
-const ALSONS_API_URL = 'https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec';
-// ⬆⬆⬆  Deploy as: Execute as "Me"  ·  Who has access "Anyone"  ⬆⬆⬆
-
+/* ═══ GITHUB BRIDGE (auto-generated ng converter — huwag galawin) ═══════════════════════════
+ * Ginagawang POST request papunta sa Apps Script Web App (Api.gs → doPost) ang google.script.run.
+ * Ang URL ay nasa ALSONS_API_URL sa ibaba. Kapag nag-New deployment ka (bagong URL), palitan ito dito.
+ * ═════════════════════════════════════════════════════════════════════════════════════════ */
+var ALSONS_API_URL = "https://script.google.com/macros/s/AKfycbz2Il04CkOkPXgqEE4azbKY8NryY4pR48qeV-C1vdOtIXd7KLBFpNT9UfIRzPFkZ7R_/exec";
 (function () {
-  'use strict';
-  // Kung tumatakbo pa rin sa loob ng totoong Apps Script iframe, huwag galawin.
-  if (window.google && window.google.script && window.google.script.run) return;
-
-  var API_OK = /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(ALSONS_API_URL);
-  var TIMEOUT_MS = 120000;                       // mahahaba ang image uploads
-  var IDEMPOTENT = /^(get|check|validate|ping|is|list)/;   // ligtas i-retry kapag naputol ang network
-
-  function showSetupBanner() {
-    if (document.getElementById('alsonsApiSetupBanner')) return;
-    var d = document.createElement('div');
-    d.id = 'alsonsApiSetupBanner';
-    d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#b91c1c;color:#fff;' +
-      'font:600 14px/1.4 system-ui,sans-serif;padding:12px 16px;text-align:center;';
-    d.textContent = 'Setup needed: buksan ang app.js at ilagay ang Apps Script Web App URL (ALSONS_API_URL).';
-    (document.body || document.documentElement).appendChild(d);
-  }
-
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-  function rawCall(name, args) {
-    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+  if (window.google && window.google.script && window.google.script.run && !window.__ALSONS_REMOTE__) return; /* totoong Apps Script iframe */
+  window.__ALSONS_REMOTE__ = true;
+  var READ_ONLY = /^(get|check|validate|ping|test|adminGet|adminList|adminPreview)/;
+  function post(fn, args) {
     return fetch(ALSONS_API_URL, {
       method: 'POST',
-      // text/plain = "simple request" → walang CORS preflight (hindi sinusuportahan ng Apps Script ang OPTIONS)
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: name, args: args }),
-      redirect: 'follow',
-      credentials: 'omit',
-      signal: ctrl ? ctrl.signal : undefined
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   /* text/plain = walang CORS preflight (hindi sinusuportahan ng Apps Script) */
+      body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow'
     }).then(function (res) {
-      if (timer) clearTimeout(timer);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
-    }).then(function (txt) {
-      var j;
-      try { j = JSON.parse(txt); }
-      catch (e) { throw new Error('Invalid response from server (check that the Web App is deployed for "Anyone").'); }
-      if (!j || j.ok !== true) { var err = new Error((j && j.error) || 'Server error'); err.fromServer = true; throw err; }
+      return res.text().then(function (t) {
+        var j;
+        try { j = JSON.parse(t); } catch (e) {
+          var er = new Error('Invalid server response (HTTP ' + res.status + '). Tiyaking naka-deploy ang Web App bilang "Anyone" at tama/pinakabago ang ALSONS_API_URL.');
+          er.__server = true; throw er;
+        }
+        return j;
+      });
+    }).then(function (j) {
+      if (!j || j.ok !== true) { var e2 = new Error((j && j.error) || 'Server error'); e2.__server = true; throw e2; }
       return j.result;
-    }, function (e) { if (timer) clearTimeout(timer); throw e; });
-  }
-
-  function call(name, args, ok, fail, user) {
-    // Mga function na hindi na kailangan ng server sa GitHub version
-    if (name === 'getAppBuildInfo') { var u = location.href.split('#')[0].split('?')[0]; return finish({ build: '', url: u }); }
-    if (name === 'getAppBuild') return finish('');
-    if (!API_OK) { showSetupBanner(); return failWith(new Error('API URL is not configured in app.js')); }
-
-    var retriesLeft = IDEMPOTENT.test(name) ? 2 : 0;
-    (function attempt() {
-      rawCall(name, args).then(function (r) {
-        if (name === 'getLiveStatus' && r && typeof r === 'object') delete r.build;   // walang "new version" banner dito
-        finish(r);
-      }, function (e) {
-        if (!e.fromServer && retriesLeft-- > 0) { sleep(400).then(attempt); return; }
-        failWith(e);
-      });
-    })();
-
-    function finish(r) { Promise.resolve().then(function () { if (ok) { try { ok(r, user); } catch (e) { console.error(e); } } }); }
-    function failWith(e) {
-      Promise.resolve().then(function () {
-        if (fail) { try { fail(e, user); } catch (x) { console.error(x); } }
-        else console.error('[API] ' + name + ' failed:', e);
-      });
-    }
-  }
-
-  function makeRunner(ok, fail, user) {
-    var base = {
-      withSuccessHandler: function (f) { return makeRunner(f, fail, user); },
-      withFailureHandler: function (f) { return makeRunner(ok, f, user); },
-      withUserObject: function (o) { return makeRunner(ok, fail, o); }
-    };
-    return new Proxy(base, {
-      get: function (t, prop) {
-        if (prop in t) return t[prop];
-        if (typeof prop !== 'string' || prop === 'then') return undefined;
-        return function () { call(prop, Array.prototype.slice.call(arguments), ok, fail, user); };
-      }
     });
   }
-
-  function setHash(hash) {
-    try { history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : '')); } catch (e) {}
+  function exec(fn, args, ok, fail, user) {
+    var left = READ_ONLY.test(fn) ? 2 : 0;
+    (function attempt() {
+      post(fn, args).then(function (r) {
+        if (ok) { try { ok(r, user); } catch (e) { console.error(e); } }
+      }, function (err) {
+        if (!err.__server && left > 0) { left--; return setTimeout(attempt, left ? 1200 : 400); }  /* network lang ang ni-re-retry, at read-only lang */
+        if (fail) { try { fail(err, user); } catch (e) { console.error(e); } }
+        else console.error('google.script.run.' + fn + ' failed:', err);
+      });
+    })();
   }
-
-  window.google = {
-    script: {
-      run: makeRunner(null, null, undefined),
-      history: {
-        replace: function (state, params, hash) { setHash(hash); },
-        push: function (state, params, hash) { setHash(hash); },
-        setChangeHandler: function (fn) { window.addEventListener('hashchange', function () { try { fn({ state: null, location: { hash: location.hash.replace(/^#/, '') } }, null); } catch (e) {} }); }
-      },
-      url: {
-        getLocation: function (cb) {
-          var qs = location.search.replace(/^\?/, '');
-          var p = {}; qs.split('&').forEach(function (kv) { if (!kv) return; var a = kv.split('='); p[decodeURIComponent(a[0])] = decodeURIComponent(a[1] || ''); });
-          cb({ hash: location.hash.replace(/^#/, ''), parameter: p, parameters: {}, queryString: qs });
-        }
-      },
-      host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, origin: location.origin, editor: { focus: function () {} } }
-    }
+  function runner(ok, fail, user) {
+    return new Proxy({}, { get: function (_, name) {
+      if (typeof name !== 'string' || name === 'then') return undefined;
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail, user); };
+      if (name === 'withFailureHandler') return function (f) { return runner(ok, f, user); };
+      if (name === 'withUserObject') return function (o) { return runner(ok, fail, o); };
+      return function () { exec(name, Array.prototype.slice.call(arguments), ok, fail, user); };
+    } });
+  }
+  window.google = window.google || {};
+  window.google.script = {
+    run: runner(null, null, undefined),
+    history: {
+      replace: function (s, p, hash) { try { history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : '')); } catch (e) {} },
+      push: function (s, p, hash) { try { history.pushState(null, '', location.pathname + location.search + (hash ? '#' + hash : '')); } catch (e) {} },
+      setChangeHandler: function () {}
+    },
+    url: { getLocation: function (cb) { try { cb({ hash: String(location.hash || '').replace(/^#/, ''), parameter: {}, parameters: {}, queryString: String(location.search || '').replace(/^\?/, '') }); } catch (e) { console.error(e); } } },
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } }
   };
-  if (!API_OK) { document.addEventListener('DOMContentLoaded', showSetupBanner); }
 })();
 
-/* ----- [2] inline (orig. Index.html lines 15405-37092) ----- */
+/* ═══ [1/29] Index.html line 15418 ═══ */
 // ─── GOOGLE APPS SCRIPT COMPATIBILITY SHIM ────────────────────────────────────
 
 const GROUP_CHAT_ID = 'GROUP_ALL'; // Must match GROUP_CHAT_ID in Code.gs — shared Promodiser/Staff Group thread
@@ -1277,7 +1195,7 @@ function updateAppFavicon(url) {
 // Register service worker for PWA Home Screen installability
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
         updateAppFavicon();
     });
 }
@@ -5530,9 +5448,9 @@ function _isDueTodayNoProof(r){
     if(!note || !_noteIsSchedule(note)) return false;
     if(r.hasProof === undefined && r.hasProof2 === undefined) return false;
     if(r.hasProof || r.hasProof2) return false;
-    if(_noteScheduleTargetIsToday(note)) return true;
     const ss = _schedState(r);
-    return !!(ss && ss.dated && (ss.today || ss.overdue));
+    if(ss && ss.dated) return !!(ss.today || ss.overdue);       // may tiyak na (o kinuwentang) due date
+    return _noteScheduleTargetIsToday(note, r);                  // lumang "This <Weekday>" na walang Note Updated stamp
 }
 
 function _reminderInfo(r, lang){
@@ -5544,7 +5462,7 @@ function _reminderInfo(r, lang){
         return { rank: 3000 + (ss.days || 0), tag: ss.dated ? L.overdue(ss.days) : L.waiting(ss.days) };
     }
     const noProof = !(r.hasProof || r.hasProof2);
-    if(noProof && _noteIsSchedule(note) && (_noteScheduleTargetIsToday(note) || (ss && ss.today))){
+    if(noProof && _noteIsSchedule(note) && (_noteScheduleTargetIsToday(note, r) || (ss && ss.today))){
         return { rank: 2000, tag: L.today };
     }
     const d = _gpDaysDiff(r.date);
@@ -5565,6 +5483,13 @@ function updateDueTodayUI(){
     const n = list.length;
     const el = id => document.getElementById(id);
     const shortN = n > 99 ? '99+' : String(n);
+    // Breakdown: due today vs overdue (at pinakamatagal na overdue) + heads-up para bukas
+    let nToday = 0, nOver = 0, maxOver = 0, nTom = 0;
+    list.forEach(r => {
+        let ss = null; try{ ss = _schedState(r); }catch(e){}
+        if(ss && ss.overdue){ nOver++; if(ss.days > maxOver) maxOver = ss.days; } else nToday++;
+    });
+    try{ nTom = getDueTomorrowRecords().length; }catch(e){ nTom = 0; }
 
     if(el('dsDueToday')) el('dsDueToday').textContent = n;
     if(el('dueTodayStatCard')) el('dueTodayStatCard').classList.toggle('has-due', n > 0);
@@ -5576,6 +5501,13 @@ function updateDueTodayUI(){
     if(banner){
         banner.style.display = n > 0 ? 'flex' : 'none';
         if(el('bannerDueCount')) el('bannerDueCount').textContent = n;
+        if(el('bannerDueDetail')){
+            const parts = [];
+            if(nOver)  parts.push('🔴 ' + nOver + ' overdue' + (maxOver > 1 ? ' (pinakamatagal: ' + maxOver + ' araw)' : ''));
+            if(nToday) parts.push('🟠 ' + nToday + ' due today');
+            if(nTom)   parts.push('🔵 ' + nTom + ' due bukas');
+            el('bannerDueDetail').textContent = parts.join(' · ');
+        }
         if(el('bannerDueWho')){
             const by = {};
             list.forEach(r => { const k = _promoName(r) || '(walang Assisted By)'; by[k] = (by[k] || 0) + 1; });
@@ -5585,10 +5517,41 @@ function updateDueTodayUI(){
 
     const isAdmin = (typeof currentUserRole !== 'undefined' && currentUserRole === 'admin');
     if(isAdmin && n > 0 && n > _dueTodayLastToast){
-        showToast(n + ' record(s) naka-schedule today / overdue na wala pang Proof of Pick-Up. Sabihan na ang promodiser.', 'warning', '🔔 Due Today');
+        showToast(n + ' record(s) na wala pang Proof of Pick-Up (' + (nToday ? nToday + ' due today' : '') + (nToday && nOver ? ', ' : '') + (nOver ? nOver + ' overdue' : '') + '). Sabihan na ang promodiser.', 'warning', '🔔 Due Today');
     }
     if(n !== _dueTodayLastToast) _dueTodayLastToast = n;
 }
+
+// Records na due BUKAS at wala pang Proof (heads-up lang — hindi kasama sa Due Today count)
+function getDueTomorrowRecords(){
+    return _dueSourceRows().filter(r => {
+        if(!r || ['Pending','COD','Not Uploaded'].indexOf(r.status) === -1) return false;
+        const note = String(r.note || '').trim();
+        if(!note || !_noteIsSchedule(note)) return false;
+        if(r.hasProof === undefined && r.hasProof2 === undefined) return false;
+        if(r.hasProof || r.hasProof2) return false;
+        const ss = _schedState(r);
+        return !!(ss && ss.dated && ss.tomorrow);
+    });
+}
+
+// Pagpalit ng araw (hatinggabi Manila) o pagbalik sa tab/phone: i-recompute agad para hindi "kahapon" ang lumang bilang.
+let _dueDayKeyLast = '';
+function _dueRolloverCheck(){
+    try{
+        const d = _dueToday0();
+        const k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        const changed = !!_dueDayKeyLast && k !== _dueDayKeyLast;
+        _dueDayKeyLast = k;
+        if(changed){
+            _dueTodayLastToast = -1;                                   // bagong araw → puwedeng mag-toast ulit
+            if(typeof databaseData !== 'undefined' && Array.isArray(databaseData) && databaseData.length && typeof applyQuickFilter === 'function') applyQuickFilter(true);
+        }
+    }catch(e){}
+}
+setInterval(_dueRolloverCheck, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) _dueRolloverCheck(); });
+_dueRolloverCheck();
 
 function selectAllDueToday(){
     if(activeQuickFilter !== 'duetoday') quickFilter('duetoday');
@@ -7291,32 +7254,33 @@ function _gpDaysDiff(dateStr){
 // ibinabalik ang short label para maipakita sa badge (hal. "This Monday").
 function _noteScheduleInfo(note){
     if(!note) return null;
-    const n=note.trim();
-    let m=n.match(/^For Pick-Up By:\s*(.+)$/i);
+    const n=String(note).trim();
+    let m=n.match(/^For Pick-Up By:\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/i);
     if(m) return {label:'By '+m[1]};
-    m=n.match(/^For Pick-Up This (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/i);
+    m=n.match(/^For Pick-Up This (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i);
     if(m) return {label:'This '+m[1]};
-    m=n.match(/^For Pick-Up This (January|February|March|April|May|June|July|August|September|October|November|December)$/i);
+    m=n.match(/^For Pick-Up This (January|February|March|April|May|June|July|August|September|October|November|December)\b/i);
     if(m) return {label:'This '+m[1]};
     if(/^For Pick-Up Within This Week/i.test(n)) return {label:'Within This Week'};
+    if(/^For Pick-Up This Weekend/i.test(n)) return {label:'This Weekend'};
+    if(/^For Pick-Up Next Week/i.test(n)) return {label:'Next Week'};
+    if(/^For Pick-Up Within 2 Weeks/i.test(n)) return {label:'Within 2 Weeks'};
+    if(/^For Pick-Up By End of the Month/i.test(n)) return {label:'By End of Month'};
     return null;
 }
-// Tinitingnan kung ang target date ng schedule (mula sa Quick Pick note) ay TODAY.
-function _noteScheduleTargetIsToday(note){
+// Tinitingnan kung ang target date ng schedule (mula sa Quick Pick note) ay TODAY (petsa sa Manila).
+// v2: gumagamit ng resolved due date (may "Note Updated" stamp); ang lumang "This <Weekday>" na walang stamp ay
+//     tinitingnan pa rin kung ngayon ang araw na iyon. Tumatanggap na rin ng note na may dugtong (hal. "+ Proof of Pick-Up Image Required").
+function _noteScheduleTargetIsToday(note, rec, now){
     if(!note) return false;
-    const n=note.trim();
-    let m=n.match(/^For Pick-Up By:\s*(.+)$/i);
-    if(m){
-        const d=parseMDY(m[1].trim());
-        if(!d) return false;
-        const now=new Date();
-        return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+    const n=String(note).trim();
+    const t0=_dueToday0(now);
+    if(rec){
+        const rs=_noteScheduleResolve(n, rec, now);
+        if(rs && rs.due) return _dueSameDay(rs.due, t0);
     }
-    m=n.match(/^For Pick-Up This (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/i);
-    if(m){
-        const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        return weekdays[new Date().getDay()].toLowerCase()===m[1].toLowerCase();
-    }
+    const m=n.match(/^For Pick-Up This (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i);
+    if(m) return _DUE_WEEKDAYS[(t0.getDay()+6)%7]===m[1].toLowerCase();
     return false;
 }
 // ─── SCHEDULE-AWARE: "For Pick-Up …" = hinihintay ang mismong pick-up (kailangan ang DR/SI Image AT Proof) ───
@@ -7326,40 +7290,77 @@ function _noteIsSchedule(note){
     const n=String(note||'').toLowerCase();
     return n.indexOf('for pick-up')!==-1 || n.indexOf('not yet picked up')!==-1;
 }
-// Tiyak na due date ng schedule note (hatinggabi, local time). null = walang tiyak na petsa.
-//   "For Pick-Up By: 12/9/2026"  → 12/9/2026   (kasama ang Today / Tomorrow na Quick Pick)
-//   "For Pick-Up This December"  → huling araw ng buwang iyon
-// Ang "This Monday" ay hindi sinasabi kung anong linggo, kaya hindi kinukuwenta ang due date nito.
-function _noteScheduleDue(note, recDateStr){
+// ═══ SMART DUE ENGINE v2 ═══════════════════════════════════════════════════════════════════════
+//  • "Today" = petsa sa MANILA (hindi sa device) → pare-pareho ang basa ng lahat ng admin, kahit mali ang timezone ng PC/phone.
+//  • Ang relative na Note ("This Monday", "Within This Week", "Next Week", "This Weekend", "Within 2 Weeks", "By End of the Month")
+//    ay kinukuwenta mula sa petsa kung KAILAN ITINAKDA ang Note (rec.noteAtMs ← "Note Updated" column), hindi sa petsa ng DR/SI.
+//  • Ang window (This Week, Next Week…) ay deadline = huling araw ng window; lampas doon = OVERDUE.
+//  • Tumatanggap ng Note na may dugtong (hal. "For Pick-Up By: 12/9/2026 + Proof of Pick-Up Image Required").
+const _DUE_WEEKDAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+function _dueToday0(now){
+    try{ const p=_manilaParts(now); return new Date(p.year,p.month-1,p.day); }catch(e){}
+    const n=now||new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate());
+}
+function _dueAddDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function _dueSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function _dueWeekStart(d){ return _dueAddDays(d, -((d.getDay()+6)%7)); }          // Lunes ng linggong iyon
+function _dueAnchor0(rec){                                                         // araw (Manila) na itinakda ang Note; null = hindi alam
+    const ms=rec ? +rec.noteAtMs : 0;
+    if(!ms || isNaN(ms) || ms<=0) return null;
+    try{ const p=_manilaParts(new Date(ms)); return new Date(p.year,p.month-1,p.day); }catch(e){ return null; }
+}
+// {due:Date, kind, approx} o null kung walang matukoy na petsa.
+function _noteScheduleResolve(note, rec, now){
     const n=String(note||'').trim();
-    let m=n.match(/^For Pick-Up By:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
-    if(m) return new Date(+m[3],+m[1]-1,+m[2]);
+    if(!/^for pick-?up/i.test(n)) return null;
+    let m=n.match(/^For Pick-Up By:\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i);
+    if(m){ let y=+m[3]; if(y<100) y+=2000; return {due:new Date(y,+m[1]-1,+m[2]), kind:'date', approx:false}; }
+    const a=_dueAnchor0(rec);
+    m=n.match(/^For Pick-Up This (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i);
+    if(m){
+        if(!a) return null;                                                         // lumang record na walang stamp → legacy check lang
+        return {due:_dueAddDays(_dueWeekStart(a), _DUE_WEEKDAYS.indexOf(m[1].toLowerCase())), kind:'weekday', approx:false};
+    }
     m=n.match(/^For Pick-Up This (January|February|March|April|May|June|July|August|September|October|November|December)\b/i);
     if(m){
         const mi=_SCHED_MONTHS.indexOf(m[1].toLowerCase());
-        const rd=parseMDY(recDateStr)||new Date();
-        const y=rd.getFullYear()+(mi<rd.getMonth()?1:0);
-        return new Date(y,mi+1,0);
+        const base=a || parseMDY(String((rec&&rec.date)||'')) || _dueToday0(now);
+        const y=base.getFullYear()+(mi<base.getMonth()?1:0);
+        return {due:new Date(y,mi+1,0), kind:'month', approx:true};
     }
-    return null;
+    if(!a) return null;
+    if(/^For Pick-Up (Within This Week|This Weekend)/i.test(n)) return {due:_dueAddDays(_dueWeekStart(a),6), kind:'week', approx:true};
+    if(/^For Pick-Up Next Week/i.test(n))                      return {due:_dueAddDays(_dueWeekStart(a),13), kind:'week', approx:true};
+    if(/^For Pick-Up Within 2 Weeks/i.test(n))                 return {due:_dueAddDays(a,14), kind:'window', approx:true};
+    if(/^For Pick-Up By End of the Month/i.test(n))            return {due:new Date(a.getFullYear(),a.getMonth()+1,0), kind:'month', approx:true};
+    return null;                                                                    // Customer Will Call First / Date TBC / Not Yet Picked Up → walang tiyak na petsa
+}
+// Compat: dating signature (note, recDateStr). Date o null.
+function _noteScheduleDue(note, recDateStr, rec){
+    const r=_noteScheduleResolve(note, rec||{date:recDateStr});
+    return r ? r.due : null;
 }
 // null = hindi schedule record, may Proof na (nangyari na ang pick-up), o walang impormasyon tungkol sa Proof.
-// Kung hindi: {dated, overdue, today, days, dueText}   (days = ilang araw nang lampas sa due date, o edad ng record kung walang petsa)
-function _schedState(rec){
+// Kung hindi: {dated, overdue, today, tomorrow, until, days, kind, approx, dueText}
+//   days  = ilang araw nang lampas sa due date (negatibo = ilang araw pa bago ang due), o edad ng Note kung walang petsa
+//   until = ilang araw pa bago ang due (null kung walang petsa)
+function _schedState(rec, now){
     if(!rec) return null;
     const note=String(rec.note||'').trim();
     if(!_noteIsSchedule(note)) return null;
     if(rec.hasProof===undefined && rec.hasProof2===undefined) return null;   // walang data tungkol sa Proof → huwag manghula
     if(rec.hasProof || rec.hasProof2) return null;
-    const now=new Date(), n0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    const due=_noteScheduleDue(note, rec.date);
-    if(due){
-        const diff=Math.round((n0-new Date(due.getFullYear(),due.getMonth(),due.getDate()))/86400000);
-        return {dated:true, overdue:diff>0, today:diff===0, days:diff, dueText:(due.getMonth()+1)+'/'+due.getDate()};
+    const n0=_dueToday0(now);
+    const rs=_noteScheduleResolve(note, rec, now);
+    if(rs && rs.due){
+        const d=new Date(rs.due.getFullYear(),rs.due.getMonth(),rs.due.getDate());
+        const diff=Math.round((n0-d)/86400000);
+        return {dated:true, overdue:diff>0, today:diff===0, tomorrow:diff===-1, until:-diff, days:diff, kind:rs.kind, approx:!!rs.approx, dueText:(d.getMonth()+1)+'/'+d.getDate()};
     }
-    const rd=parseMDY(rec.date);
-    const age=rd?Math.round((n0-new Date(rd.getFullYear(),rd.getMonth(),rd.getDate()))/86400000):0;
-    return {dated:false, overdue:age>=SCHED_STALE_DAYS, today:false, days:age, dueText:''};
+    // Walang tiyak na petsa → edad mula nang itakda ang Note (o mula sa petsa ng record kung luma/walang stamp)
+    const a=_dueAnchor0(rec) || parseMDY(String(rec.date||''));
+    const age=a?Math.round((n0-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/86400000):0;
+    return {dated:false, overdue:age>=SCHED_STALE_DAYS, today:false, tomorrow:false, until:null, days:age, kind:'undated', approx:true, dueText:''};
 }
 function _gpUrgency(rec){
     const activeStatuses=['Pending','COD','Not Uploaded'];
@@ -7370,7 +7371,7 @@ function _gpUrgency(rec){
     if(ss && ss.overdue) return {level:'urgent',days,badge:'<span class="gp-urgent-badge" title="'+escapeHtml(note)+'">⚠ '+(ss.dated?'PICK-UP OVERDUE ('+ss.days+'d)':'WAITING '+ss.days+'d FOR PICK-UP')+'</span>'};
     const sched=_noteScheduleInfo(note);
     if(sched){
-        if(_noteScheduleTargetIsToday(note)){
+        if(_noteScheduleTargetIsToday(note, rec)){
             if(days>=URGENT_DAYS_THRESHOLD) return {level:'urgent',days,badge:'<span class="gp-urgent-badge" title="'+escapeHtml(note)+'">🔴 URGENT TODAY</span>'};
             return {level:'scheduled',days,badge:'<span class="gp-scheduled-badge" title="'+escapeHtml(note)+'">🔵 Scheduled Today</span>'};
         }
@@ -9425,7 +9426,7 @@ function dbUrgencyOf(row){
     if(ss && ss.overdue) return {level:'urgent', days, tag:'🔴'};
     const sched = _noteScheduleInfo(note);
     if(sched){
-        if(_noteScheduleTargetIsToday(note)){
+        if(_noteScheduleTargetIsToday(note, row)){
             if(days >= DB_URGENT_DAYS) return {level:'urgent', days, tag:'🔴'};
             return {level:'scheduled', days, tag:'🔵'};
         }
@@ -9545,9 +9546,64 @@ function printDatabase() {
     area.style.display = 'none';
 }
 
-function saveDbAsImage() {
+/* ═══ SAVE (isang button) → lalabas ang pagpipilian: JPEG o PDF (Database Records + Group Preview) ═══ */
+var _dbSaveAnchor = null;
+function dbSaveMenuClose() {
+    var m = document.getElementById('dbSaveMenu');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    if (_dbSaveAnchor) { try { _dbSaveAnchor.setAttribute('aria-expanded', 'false'); } catch (e) {} }
+    _dbSaveAnchor = null;
+    document.removeEventListener('pointerdown', _dbSaveOutside, true);
+    document.removeEventListener('keydown', _dbSaveEsc, true);
+    window.removeEventListener('resize', dbSaveMenuClose);
+    window.removeEventListener('scroll', dbSaveMenuClose, true);
+}
+function _dbSaveOutside(e) {
+    var m = document.getElementById('dbSaveMenu');
+    if ((m && m.contains(e.target)) || (_dbSaveAnchor && _dbSaveAnchor.contains(e.target))) return;
+    dbSaveMenuClose();
+}
+function _dbSaveEsc(e) { if (e.key === 'Escape') dbSaveMenuClose(); }
+function dbSaveMenuToggle(btn, scope) {
+    var wasThis = (btn && _dbSaveAnchor === btn);
+    if (document.getElementById('dbSaveMenu')) dbSaveMenuClose();
+    if (wasThis) return;
+    if (!btn) return;
+    scope = scope || 'db';
+    try { if (typeof playSound === 'function') playSound('click'); } catch (e) {}
+    var m = document.createElement('div');
+    m.id = 'dbSaveMenu'; m.setAttribute('role', 'menu');
+    m.innerHTML =
+        '<div class="dbs-title">Save as</div>' +
+        '<button type="button" class="dbs-opt" role="menuitem" onclick="dbSaveChoose(\'jpeg\',\'' + scope + '\')">' +
+            '<span class="dbs-ico jpg">\uD83D\uDDBC\uFE0F</span><span class="dbs-txt"><b>Save as JPEG</b><small>Image — madaling i-share</small></span></button>' +
+        '<button type="button" class="dbs-opt" role="menuitem" onclick="dbSaveChoose(\'pdf\',\'' + scope + '\')">' +
+            '<span class="dbs-ico pdf">\uD83D\uDCC4</span><span class="dbs-txt"><b>Save as PDF</b><small>Document — pang-print / file</small></span></button>';
+    document.body.appendChild(m);
+    _dbSaveAnchor = btn;
+    var r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', _dbSaveOutside, true);
+    document.addEventListener('keydown', _dbSaveEsc, true);
+    window.addEventListener('resize', dbSaveMenuClose);
+    window.addEventListener('scroll', dbSaveMenuClose, true);
+    var f = m.querySelector('.dbs-opt'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function dbSaveChoose(fmt, scope) {
+    dbSaveMenuClose();
+    // Ang pagpili mismo ang kumpirmasyon → hindi na magtatanong ulit
+    if (scope === 'group') { if (fmt === 'pdf') saveGroupAsPDF(); else saveGroupAsImage('jpeg'); return; }
+    if (fmt === 'pdf') saveDbAsPDF(true); else saveDbAsImage(true);
+}
+
+function saveDbAsImage(skipConfirm) {
     const exportRows = getExportRows();
     if (!exportRows.length) { showToast('No records to export', 'warning'); return; }
+    if (skipConfirm === true) { _executeSaveDbAsImage(exportRows); return; }
     if (typeof Swal !== 'undefined') {
         Swal.fire({
             title: '📷 Confirm JPEG Export',
@@ -9782,9 +9838,10 @@ function _executeSaveDbAsImage(exportRows) {
     showToast('Saved: ' + fn + ' — high-resolution JPEG upload reminder (' + exportRows.length + ' records)', 'success', 'JPEG Export Done');
 }
 
-function saveDbAsPDF() {
+function saveDbAsPDF(skipConfirm) {
     const exportRows = getExportRows();
     if (!exportRows.length) { showToast('No records to export', 'warning'); return; }
+    if (skipConfirm === true) { _executeSaveDbAsPDF(exportRows); return; }
     if (typeof Swal !== 'undefined') {
         Swal.fire({
             title: 'Confirm PDF Export',
@@ -10302,6 +10359,7 @@ function deRefreshFilledMarks(){
 
 // ─── Open Data Entry Modal ────────────────────────────────────────────────────
 function openDataEntryModal(mode, record, defaultStatus){
+  window._nqNoteRenewed=false;
   deState.mode=mode;
   deTypeManuallySet=false;
   deState.imgs=[
@@ -10359,6 +10417,7 @@ function openDataEntryModal(mode, record, defaultStatus){
 }
 
 function closeDataEntryModal(){
+  window._nqNoteRenewed=false;
   playSound('cancel');
   document.getElementById('dataEntryModal').classList.remove('show');
   camClose();
@@ -12930,6 +12989,7 @@ function _nqChoose(text){
   _nqApply(text,a);
 }
 function _nqApply(text,a){
+  window._nqNoteRenewed=true;   // sadyang pumili si admin ng Note → i-restamp ang "Note Updated" kahit pareho ang text
   document.getElementById('deNote').value=text;
   deAutoUpdateStatus();
   closeNoteQuickPicker();
@@ -13569,6 +13629,7 @@ async function executeSaveDataEntry() {
 
     const payload = {
       type, drSi, date, status, units, assisted, note,
+      noteRenew: !!window._nqNoteRenewed,
       imagePath: paths[0], proofPath: paths[1], proof2Path: paths[2], customerInfoPath: paths[3]
     };
 
@@ -13593,6 +13654,7 @@ async function executeSaveDataEntry() {
         canComplete: (status === 'Pending'),
         canRevert: (status === 'Completed' || status === 'Uploaded' || status === 'Cancelled'),
         units, assisted, note,
+        noteAtMs: !note ? 0 : ((isAdd || window._nqNoteRenewed || !existing || existing.note !== note) ? Date.now() : (existing.noteAtMs || 0)),
         hasImage: !!paths[0], hasProof: !!paths[1], hasProof2: !!paths[2], hasCustomerInfo: !!paths[3], customerInfoPath: paths[3],
         uploadedBy: (result && typeof result.uploadedBy === 'string') ? result.uploadedBy : (existing ? (existing.uploadedBy || '') : ''),
         fn: paths.map(p => p ? '*' + String(p).split('/').pop().trim() : '')
@@ -16829,7 +16891,7 @@ try { _chatThemeApply(); } catch (e) {}
 
 
 
-/* === BUILD CHECK v2 (v3 universal: PC + phone + tablet) — matalinong update prompt: walang auto-reload, walang puting screen, walang paulit-ulit na banner === */
+/* === BUILD CHECK v2 (v4 NOTICE-ONLY: floating "new update" message lang — WALANG Refresh/Reload button, WALANG auto-reload; manual reload ng user) === */
 (function () {
     // AUTO: ini-inject ng doGet() sa Code.gs ang window.__APP_BUILD__ (hash ng bersyong ito). Walang manual na build number.
     // ⚠️ AI/Developer: huwag alisin ang block na ito at ang injection sa doGet() — ito ang nagpapalabas ng "new update" banner.
@@ -16963,23 +17025,8 @@ try { _chatThemeApply(); } catch (e) {}
         msg.style.cssText = 'flex:1;min-width:0;';
         d.appendChild(msg);
 
-        if (mode === 'update') {
-            msg.textContent = 'A new app update is available.';
-            var go = mkBtn('Refresh', '#38bdf8', '#0f172a');
-            go.onclick = function () { goFresh(latest, url, go, msg); };
-            d.appendChild(go);
-        } else {
-            msg.textContent = afterReload
-                ? 'The update is ready, but this device still shows the old copy. Close the app/tab completely and open it again.'
-                : 'Could not refresh automatically. Open the latest version, or close the app/tab and open it again.';
-            if (url) {
-                var a = document.createElement('a');
-                a.textContent = 'Open latest';
-                a.href = withBust(url, latest); a.target = '_blank'; a.rel = 'noopener';
-                a.style.cssText = 'background:#38bdf8;color:#0f172a;font-weight:800;border-radius:999px;padding:9px 15px;text-decoration:none;font-size:.82rem;flex-shrink:0;';
-                d.appendChild(a);
-            }
-        }
+        // Floating notice lang — WALANG Refresh/Reload button. Ang user na ang mag-re-reload nang manual.
+        msg.textContent = 'A new update is available. Please reload the page to get the latest version.';
         var x = mkBtn('✕', 'rgba(255,255,255,.14)', '#fff');
         x.style.padding = '8px 12px'; x.setAttribute('aria-label', 'Close');
         // I-close: tahimik muna ng 2 oras para sa bersyong ito (hindi na babalik sa bawat check)
@@ -16990,19 +17037,6 @@ try { _chatThemeApply(); } catch (e) {}
         var sp = savedPos();
         if (sp) applyPos(d, sp.fx * window.innerWidth, sp.fy * window.innerHeight);
         makeDraggable(d, grip);
-    }
-
-    // I-load ang bagong bersyon sa TOP window (hindi sa loob ng Apps Script iframe → iyon ang sanhi ng puting screen)
-    function goFresh(latest, url, btn, msg) {
-        lsSet(K_TRY, latest + '|' + Date.now());
-        if (!url) { showBanner(latest, '', 'help', false); return; }
-        var target = withBust(url, latest);
-        if (btn) { btn.disabled = true; btn.textContent = 'Refreshing…'; btn.style.opacity = '.7'; }
-        if (msg) msg.textContent = 'Loading the latest version…';
-        try { window.top.location.href = target; }
-        catch (e1) { try { window.open(target, '_top'); } catch (e2) {} }
-        // kung buhay pa ang page pagkalipas ng 3s = hindi nag-navigate → bigyan ng alternatibo (hindi na mag-loop)
-        setTimeout(function () { showBanner(latest, url, 'help', false); }, 3000);
     }
 
     function handle(latest, url) {
@@ -17020,15 +17054,7 @@ try { _chatThemeApply(); } catch (e) {}
         if (cmpBuild(latest, mine) <= 0) { lsDel(K_TRY); removeBanner(); return; }
         if (isSnoozed(latest)) return;
         if (document.getElementById('appBuildBanner')) return;
-        var t = (lsGet(K_TRY) || '').split('|');
-        var triedRecently = t[0] === latest && (Date.now() - Number(t[1] || 0)) < 15 * 60000;
-        if (triedRecently) {
-            // Nag-refresh na pero luma pa rin → ipakita ang tulong nang ISANG beses lang, tapos tahimik muna
-            showBanner(latest, url || '', 'help', true);
-            snooze(latest, 6 * 3600000);
-        } else {
-            showBanner(latest, url || '', 'update', false);
-        }
+        showBanner(latest, url || '', 'update', false);
     }
 
     function check(force) {
@@ -17056,11 +17082,8 @@ try { _chatThemeApply(); } catch (e) {}
         } catch (e) { busy = false; }
     }
 
-    // Para sa ibang bahagi ng app na gustong mag-reload nang ligtas (hindi blangko)
-    window.appSafeReload = function () {
-        if (info.url) { try { window.top.location.href = withBust(info.url, info.latest || myBuild()); return; } catch (e) {} }
-        try { window.top.location.reload(); } catch (e2) {}
-    };
+    // WALANG auto-reload at walang reload button. Manual reload na lang ng user.
+    window.appSafeReload = function () { /* intentionally disabled */ };
 
     if (document.body) setTimeout(check, 1500); else document.addEventListener('DOMContentLoaded', function () { setTimeout(check, 1500); });
     // Mga trigger sa pagbalik sa app (mahalaga sa phone: pag-unlock, pagbalik mula sa ibang app, pagbalik ng internet, restore ng page galing back/forward cache)
@@ -17086,6 +17109,34 @@ try { _chatThemeApply(); } catch (e) {}
             if (!document.hidden && (Date.now() - lastCheck) > CHECK_GAP * 2) check(false);
         }, { passive: true, capture: true });
     });
+    // GITHUB PAGES: hindi nakikita ng Apps Script ang index.html na nasa GitHub, kaya ang page mismo ang nagtatanong sa sarili niyang URL.
+    // Kinukumpara ang ETag / Last-Modified / laki ng file ngayon vs. noong unang check; kapag nag-iba (may bagong deploy sa GitHub) → floating notice.
+    var pageSig = '', pageBusy = false, pageLast = 0;
+    function pageCheck(force) {
+        try {
+            if (typeof isGAS !== 'undefined' && isGAS && !window.__ALSONS_REMOTE__) return;                 // sa Apps Script mismo, ang getAppBuildInfo na ang bahala
+            if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+            if (pageBusy || document.hidden) return;
+            if (!force && (Date.now() - pageLast) < 20000) return;
+            pageLast = Date.now(); pageBusy = true;
+            fetch(location.pathname + location.search, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+                pageBusy = false;
+                if (!r || !r.ok) return;
+                var sig = (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+                if (sig === '||') return;
+                if (!pageSig) { pageSig = sig; return; }                       // unang basa = baseline ng bersyong ito
+                if (sig === pageSig) { removeBanner(); return; }
+                var key = 'page:' + sig;
+                if (isSnoozed(key) || document.getElementById('appBuildBanner')) return;
+                showBanner(key, '', 'update', false);
+            }).catch(function () { pageBusy = false; });
+        } catch (e) { pageBusy = false; }
+    }
+    setTimeout(pageCheck, 3000);
+    setInterval(function () { pageCheck(false); }, 45000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { pageCheck(true); }, 1500); });
+    window.addEventListener('focus', function () { setTimeout(function () { pageCheck(false); }, 1500); });
+
     // Live Channel: kapag iba ang build na nasa server cache kaysa sa build ng page na ito → agad i-verify (forced fresh), saka lang magpapakita ng banner
     window.__appBuildSeen = function (b) {
         try {
@@ -21830,8 +21881,8 @@ function toggleInputType(fieldId){
         el.type = el.type === 'password' ? 'text' : 'password';
     }
 }
-
-/* ----- [3] inline (orig. Index.html lines 37416-39577) ----- */
+;
+/* ═══ [2/29] Index.html line 37562 ═══ */
 function openAgentProofConfirmModal(details, onConfirm) {
     const subtitle = details.isDrsiOnly
         ? 'Are you sure you want to save this DR/SI document image for <span style="color:#0051ff; font-weight:800;">DR/SI #' + escapeHtml(details.drSi) + '</span>?'
@@ -23954,37 +24005,7 @@ function startImagePrivacyProtection() {
         }
     };
 
-    window.triggerAutoAppHotReload = function(newVersion) {
-        if (_appUpdateBannerActive) return;
-        _appUpdateBannerActive = true;
-
-        let banner = document.getElementById('appHotReloadBanner');
-        if (!banner) {
-            banner = document.createElement('div');
-            banner.id = 'appHotReloadBanner';
-            banner.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:999999; background:linear-gradient(135deg, #0284c7, #0369a1); color:#ffffff; padding:16px 20px; border-radius:18px; box-shadow:0 20px 40px rgba(2,132,199,0.45), 0 0 0 1px rgba(255,255,255,0.25); display:flex; align-items:center; gap:14px; font-family:"Inter", system-ui, sans-serif; max-width:420px; animation:modalPopIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);';
-            banner.innerHTML = `
-                <div style="font-size:1.6rem; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.2); width:40px; height:40px; border-radius:12px; flex-shrink:0;">⚡</div>
-                <div style="flex:1;">
-                    <div style="font-weight:800; font-size:0.92rem; margin-bottom:2px; letter-spacing:-0.01em;">Live Code Update Detected!</div>
-                    <div style="font-size:0.78rem; opacity:0.9; line-height:1.35;">New version deployed. Auto-applying changes in <span id="reloadCdSec" style="font-weight:800; text-decoration:underline;">5</span>s...</div>
-                </div>
-                <button onclick="window.appSafeReload && window.appSafeReload()" style="background:#ffffff; color:#0284c7; border:none; padding:8px 14px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.15); transition:transform 0.15s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='none'">Update Now</button>
-            `;
-            document.body.appendChild(banner);
-        }
-
-        let cd = 5;
-        const interval = setInterval(() => {
-            cd--;
-            const cdEl = document.getElementById('reloadCdSec');
-            if (cdEl) cdEl.textContent = cd;
-            if (cd <= 0) {
-                clearInterval(interval);
-                if (window.appSafeReload) window.appSafeReload();
-            }
-        }, 1000);
-    };
+    window.triggerAutoAppHotReload = function(newVersion) { /* disabled: walang auto-reload / reload button. Floating notice na lang (BUILD CHECK v2). */ };
 
     // Periodically check every 10 seconds for deployed code updates
     /* polling removed — BUILD CHECK v2 na ang gumagana */
@@ -23992,8 +24013,8 @@ function startImagePrivacyProtection() {
         if (!document.hidden) checkAppLiveCodeVersion();
     });
 }
-
-/* ----- [4] adminMobileShellJS (orig. Index.html lines 40087-40293) ----- */
+;
+/* ═══ [3/29] #adminMobileShellJS — Index.html line 40203 ═══ */
 /* ═══ ADMIN MOBILE SHELL (portrait): bottom nav, "More" sheet, live metrics ═══ */
 (function () {
     'use strict';
@@ -24199,8 +24220,8 @@ function startImagePrivacyProtection() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(abSyncMetrics);
     abSyncMetrics();
 })();
-
-/* ----- [5] adminDesktopShellJS (orig. Index.html lines 40294-40723) ----- */
+;
+/* ═══ [4/29] #adminDesktopShellJS — Index.html line 40410 ═══ */
 /* ═══ ADMIN DESKTOP SHELL: sidebar search, tools, hide/show menus, hover effects ═══ */
 (function () {
     'use strict';
@@ -24629,8 +24650,8 @@ function startImagePrivacyProtection() {
         document.addEventListener('DOMContentLoaded', function () { watch(); queue(); });
     })();
 })();
-
-/* ----- [6] inline (orig. Index.html lines 41451-41575) ----- */
+;
+/* ═══ [5/29] Index.html line 41567 ═══ */
 /* ===== PROMODISER WELCOME-BACK SPLASH (lumalabas lang pagkatapos mag-login) ===== */
 var _pwTimer = null, _pwPicTimer = null;
 var _welcomePic = { user: '', url: '' };
@@ -24754,8 +24775,8 @@ function showPromodiserWelcome(opts) {
         try { loadProfilePictures(); } catch (e) {}
     } catch (e) { try { hidePromodiserWelcome(true); } catch (e2) {} }
 }
-
-/* ----- [7] inline (orig. Index.html lines 41589-41749) ----- */
+;
+/* ═══ [6/29] Index.html line 41705 ═══ */
 /* ===== PRESENCE: online / last seen (magaan: DOM-only updates, shared server snapshot) ===== */
 var _pres = { users: {}, admin: [0, 0], skew: 0, sig: '', has: false };
 var _presTimer = null;
@@ -24915,8 +24936,8 @@ function startPresenceTicker() {
 function stopPresenceTicker() {
     if (_presTimer) { clearInterval(_presTimer); _presTimer = null; }
 }
-
-/* ----- [8] inline (orig. Index.html lines 41750-42136) ----- */
+;
+/* ═══ [7/29] Index.html line 41866 ═══ */
 /* ===== PROFILE PICTURES ===== */
 var _profilePics = { agents: {}, admins: {}, adminDefault: '', files: {} };
 var _profileBusy = false;
@@ -25302,8 +25323,8 @@ function adminRemoveAgentPic(kind) {
         google.script.run.withSuccessHandler(ok).withFailureHandler(fail).adminRemoveAgentProfilePic(_authToken, target, kind);
     }, 'Profile picture removed.');
 }
-
-/* ----- [9] busyFxJS (orig. Index.html lines 42329-42369) ----- */
+;
+/* ═══ [8/29] #busyFxJS — Index.html line 42445 ═══ */
 (function () {
   if (window.BusyFX) return;
   var owners = {}, wl = null;
@@ -25343,8 +25364,8 @@ function adminRemoveAgentPic(kind) {
     }
   };
 })();
-
-/* ----- [10] pickerFxJS (orig. Index.html lines 42402-42429) ----- */
+;
+/* ═══ [9/29] #pickerFxJS — Index.html line 42518 ═══ */
 (function () {
   // Dating dalawang beses nagre-render sa bawat tipa (oninput + onkeyup) kaya kumikislap ang listahan → isang beses na lang
   function L(fn) { try { var a = fn(); return a ? a.length : 0; } catch (e) { return 0; } }
@@ -25371,8 +25392,8 @@ function adminRemoveAgentPic(kind) {
   }
   for (var n in CFG) wrap(n, CFG[n]);
 })();
-
-/* ----- [11] saveFxJS (orig. Index.html lines 42431-42665) ----- */
+;
+/* ═══ [10/29] #saveFxJS — Index.html line 42547 ═══ */
 (function () {
   if (window.SaveFX) return;
   var CIRC = 339.292;
@@ -25606,8 +25627,8 @@ function adminRemoveAgentPic(kind) {
   };
   window.SaveFX = SaveFX;
 })();
-
-/* ----- [12] inline (orig. Index.html lines 42667-42681) ----- */
+;
+/* ═══ [11/29] Index.html line 42783 ═══ */
 (function () {
     try {
         var mq = window.matchMedia('(max-width: 849px) and (orientation: portrait)'), full;
@@ -25621,8 +25642,8 @@ function adminRemoveAgentPic(kind) {
         if (mq.addEventListener) mq.addEventListener('change', fit); else if (mq.addListener) mq.addListener(fit);
     } catch (e) {}
 })();
-
-/* ----- [13] dbCardView (orig. Index.html lines 42805-42897) ----- */
+;
+/* ═══ [12/29] #dbCardView — Index.html line 42921 ═══ */
 /* ═══ ADMIN DATABASE — CARD VIEW (DR/SI + Proof + Customer Info frames) ═══ */
 var _dbcMode='cards';try{_dbcMode=localStorage.getItem('dbcMode')||'cards';}catch(e){}
 var _dbc={plan:{},pend:[],timer:null,obs:null};
@@ -25714,8 +25735,8 @@ function dbcFail(el){
     });
 }
 dbcApplyMode();
-
-/* ----- [14] agentSearchToggleJS (orig. Index.html lines 42898-42953) ----- */
+;
+/* ═══ [13/29] #agentSearchToggleJS — Index.html line 43014 ═══ */
 /* Promodiser portrait: search icon sa header → lalabas/mawawala ang search input */
 (function () {
     'use strict';
@@ -25770,8 +25791,8 @@ dbcApplyMode();
         if (e.key === 'Escape' && isOpen() && document.activeElement === inp()) setOpen(false);
     });
 })();
-
-/* ----- [15] adminSearchToggleJS (orig. Index.html lines 42954-43008) ----- */
+;
+/* ═══ [14/29] #adminSearchToggleJS — Index.html line 43070 ═══ */
 /* Admin portrait: search icon sa header → ilalabas ang search input ng Database (all records) */
 (function () {
     'use strict';
@@ -25825,8 +25846,8 @@ dbcApplyMode();
     }
     setInterval(autoOpen, 400);
 })();
-
-/* ----- [16] adminFilterDrawerJS (orig. Index.html lines 43059-43147) ----- */
+;
+/* ═══ [15/29] #adminFilterDrawerJS — Index.html line 43175 ═══ */
 /* Admin portrait: filter symbol sa kanan ng search input → drawer na lumalabas mula kanan papuntang kaliwa */
 (function () {
     'use strict';
@@ -25914,8 +25935,8 @@ dbcApplyMode();
     setInterval(syncBadge, 600);
     syncBadge();
 })();
-
-/* ----- [17] searchEnterGoJS (orig. Index.html lines 43148-43194) ----- */
+;
+/* ═══ [16/29] #searchEnterGoJS — Index.html line 43264 ═══ */
 /* Enter (PC) / Search key (mobile) → isara ang keyboard at dumiretso sa resulta ng search, para hindi na mag-scroll */
 (function () {
     'use strict';
@@ -25961,8 +25982,8 @@ dbcApplyMode();
         else if (t.id === 'agentSearchInput') { e.preventDefault(); goAgentResults(); }
     }, true);
 })();
-
-/* ----- [18] inline (orig. Index.html lines 43213-43289) ----- */
+;
+/* ═══ [17/29] Index.html line 43329 ═══ */
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -26038,8 +26059,8 @@ dbcApplyMode();
     window.addEventListener('pageshow', queue);
     window.addEventListener('focus', queue);
 })();
-
-/* ----- [19] inline (orig. Index.html lines 43547-44240) ----- */
+;
+/* ═══ [18/29] Index.html line 43663 ═══ */
 (function () {
     'use strict';
     var CATS = {
@@ -26732,8 +26753,8 @@ dbcApplyMode();
         try { if (typeof currentUser !== 'undefined' && currentUser && !st.loaded) loadSystemUpdates(false); } catch (e) {}
     }, 1800);
 })();
-
-/* ----- [20] alsons-fx-js (orig. Index.html lines 44290-44309) ----- */
+;
+/* ═══ [19/29] #alsons-fx-js — Index.html line 44406 ═══ */
 (function () {
     if (window.__alsonsFx) return;
     window.__alsonsFx = true;
@@ -26752,8 +26773,8 @@ dbcApplyMode();
         setTimeout(function () { if (dot.parentNode) dot.remove(); }, 800);
     }, { passive: true });
 })();
-
-/* ----- [21] popup-scroll-fix-js (orig. Index.html lines 44501-44564) ----- */
+;
+/* ═══ [20/29] #popup-scroll-fix-js — Index.html line 44617 ═══ */
 (function () {
     if (window.__popupScrollFix) return;
     window.__popupScrollFix = true;
@@ -26816,8 +26837,8 @@ dbcApplyMode();
         }, { passive: false });
     }, { passive: true });
 })();
-
-/* ----- [22] am-stories-drag-js (orig. Index.html lines 44713-44745) ----- */
+;
+/* ═══ [21/29] #am-stories-drag-js — Index.html line 44829 ═══ */
 /* ═══ Circles row (Promodisers): mouse drag pakanan/pakaliwa ═══ */
 (function () {
     if (window.__amStoriesDrag) return;
@@ -26849,8 +26870,8 @@ dbcApplyMode();
         if (row) { e.preventDefault(); e.stopPropagation(); }
     }, true);
 })();
-
-/* ----- [23] sync-btn-fx-js (orig. Index.html lines 44876-44940) ----- */
+;
+/* ═══ [22/29] #sync-btn-fx-js — Index.html line 44992 ═══ */
 (function () {
     if (window.__syncBtnFx) return;
     window.__syncBtnFx = true;
@@ -26914,8 +26935,8 @@ dbcApplyMode();
     window.addEventListener('scroll', hidePill, { passive: true });
     window.addEventListener('resize', hidePill, { passive: true });
 })();
-
-/* ----- [24] view-details-fx-js (orig. Index.html lines 44998-45019) ----- */
+;
+/* ═══ [23/29] #view-details-fx-js — Index.html line 45114 ═══ */
 (function () {
     if (window.__vdFx) return;
     window.__vdFx = true;
@@ -26936,8 +26957,8 @@ dbcApplyMode();
         }
     }).observe(target, { childList: true, subtree: true });
 })();
-
-/* ----- [25] login-bokeh-js (orig. Index.html lines 45183-45211) ----- */
+;
+/* ═══ [24/29] #login-bokeh-js — Index.html line 45299 ═══ */
 (function () {
     if (window.__loginBokeh) return;
     window.__loginBokeh = true;
@@ -26965,8 +26986,8 @@ dbcApplyMode();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
     else build();
 })();
-
-/* ----- [26] pw-toggle-fx-js (orig. Index.html lines 45243-45280) ----- */
+;
+/* ═══ [25/29] #pw-toggle-fx-js — Index.html line 45359 ═══ */
 (function () {
     if (window.__pwToggleFx) return;
     window.__pwToggleFx = true;
@@ -27003,8 +27024,8 @@ dbcApplyMode();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 })();
-
-/* ----- [27] modalUxScript (orig. Index.html lines 45540-45671) ----- */
+;
+/* ═══ [26/29] #modalUxScript — Index.html line 45656 ═══ */
 (function () {
     'use strict';
     // Hindi ginagalaw: chat (kailangang nasa pinakabagong mensahe), viewers at camera
@@ -27135,8 +27156,8 @@ dbcApplyMode();
         }, 40);
     }, true);
 })();
-
-/* ----- [28] wmxScript (orig. Index.html lines 45796-45993) ----- */
+;
+/* ═══ [27/29] #wmxScript — Index.html line 45912 ═══ */
 /* Manual Watermark — symbol button for Promodiser + Admin previews.
    wmxOpen({dataUrl,title}) -> Promise<{applied:boolean,dataUrl?:string}> */
 (function(){
@@ -27333,8 +27354,8 @@ dbcApplyMode();
     im.src=r.dataUrl;
   };
 })();
-
-/* ----- [29] perfGuardMain (orig. Index.html lines 45995-46108) ----- */
+;
+/* ═══ [28/29] #perfGuardMain — Index.html line 46111 ═══ */
 /* PERF GUARD — pinipigilan ang hang/lag sa Admin (Add New Record, Quick Note, atbp.) lalo na pagkatapos ng matagal na idle. */
 (function(){
   if(window.__perfGuardOn) return; window.__perfGuardOn=true;
@@ -27447,8 +27468,8 @@ dbcApplyMode();
     window._nqOnSearch=function(v){ clearTimeout(tQ); tQ=setTimeout(function(){ tQ=null; origQ(v); },90); };
   }
 })();
-
-/* ----- [30] perfShield2 (orig. Index.html lines 46134-46534) ----- */
+;
+/* ═══ [29/29] #perfShield2 — Index.html line 46250 ═══ */
 (function () {
   'use strict';
   if (window.__perfShield2) return; window.__perfShield2 = true;
