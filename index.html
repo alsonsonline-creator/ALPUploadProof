@@ -170,21 +170,23 @@ function setTheme(c) {
 }
 // Gradient themes ng Admin (kopya ng AGENT_BG_THEMES sa app; c = gradient, d = 1 kung dark)
 var BG_THEMES = {
-  skyMist:{c:'linear-gradient(135deg,#e0f2fe 0%,#f1f5f9 50%,#ffffff 100%)',d:0},
-  sunsetGlow:{c:'linear-gradient(135deg,#fff7ed 0%,#fed7aa 50%,#ffffff 100%)',d:0},
-  freshMint:{c:'linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#ffffff 100%)',d:0},
-  softLavender:{c:'linear-gradient(135deg,#f5f3ff 0%,#ddd6fe 50%,#ffffff 100%)',d:0},
-  warmSand:{c:'linear-gradient(135deg,#fefce8 0%,#fde68a 40%,#ffffff 100%)',d:0},
-  slateDark:{c:'linear-gradient(135deg,#1e293b 0%,#0f172a 60%,#020617 100%)',d:1},
-  coralBlush:{c:'linear-gradient(135deg,#fff1f2 0%,#fecdd3 45%,#ffffff 100%)',d:0},
-  plainWhite:{c:'linear-gradient(135deg,#ffffff 0%,#f8fafc 100%)',d:0}
+  skyMist:{c:'radial-gradient(60% 50% at 8% 0%, rgba(56,189,248,.70), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(129,140,248,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(34,211,238,.50), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(196,181,253,.50), transparent 60%), linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%)',d:0},
+  sunsetGlow:{c:'radial-gradient(60% 50% at 8% 0%, rgba(251,146,60,.65), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(244,114,182,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(253,224,71,.50), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(253,164,175,.55), transparent 60%), linear-gradient(160deg, #fff7ed 0%, #ffedd5 100%)',d:0},
+  freshMint:{c:'radial-gradient(60% 50% at 8% 0%, rgba(52,211,153,.60), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(45,212,191,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(190,242,100,.50), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(125,211,252,.45), transparent 60%), linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%)',d:0},
+  softLavender:{c:'radial-gradient(60% 50% at 8% 0%, rgba(167,139,250,.65), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(232,121,249,.40), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(147,197,253,.50), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(249,168,212,.50), transparent 60%), linear-gradient(160deg, #faf5ff 0%, #ede9fe 100%)',d:0},
+  warmSand:{c:'radial-gradient(60% 50% at 8% 0%, rgba(251,191,36,.65), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(253,186,116,.50), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(253,164,175,.45), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(253,230,138,.55), transparent 60%), linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%)',d:0},
+  slateDark:{c:'radial-gradient(60% 50% at 8% 0%, rgba(79,70,229,.60), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(124,58,237,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(8,145,178,.40), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(29,78,216,.50), transparent 60%), linear-gradient(160deg, #020617 0%, #0f172a 100%)',d:1},
+  coralBlush:{c:'radial-gradient(60% 50% at 8% 0%, rgba(251,113,133,.60), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(249,168,212,.50), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(253,186,116,.45), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(216,180,254,.50), transparent 60%), linear-gradient(160deg, #fff1f2 0%, #ffe4e6 100%)',d:0},
+  plainWhite:{c:'radial-gradient(60% 50% at 8% 0%, rgba(186,230,253,.60), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(233,213,255,.50), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(203,213,225,.55), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(254,215,170,.40), transparent 60%), linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%)',d:0},
+  oceanBreeze:{c:'radial-gradient(60% 50% at 8% 0%, rgba(20,184,166,.55), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(59,130,246,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(56,189,248,.55), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(129,140,248,.45), transparent 60%), linear-gradient(160deg, #ecfeff 0%, #cffafe 100%)',d:0},
+  alsonCrimson:{c:'radial-gradient(60% 50% at 8% 0%, rgba(239,68,68,.60), transparent 62%), radial-gradient(55% 45% at 100% 8%, rgba(251,191,36,.45), transparent 60%), radial-gradient(65% 55% at 92% 100%, rgba(251,113,133,.50), transparent 62%), radial-gradient(50% 45% at 0% 100%, rgba(252,165,165,.55), transparent 60%), linear-gradient(160deg, #fff1f2 0%, #fee2e2 100%)',d:0}
 };
 function setBg(u, th) {
   var root = document.documentElement;
   if (!u && th && BG_THEMES.hasOwnProperty(th)) {       // gradient theme (walang image)
     var t = BG_THEMES[th];
     root.style.setProperty('--ldr-bg', t.c);
-    root.style.setProperty('--ldr-ov', t.d ? 'linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.25))' : 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.65))');
+    root.style.setProperty('--ldr-ov', t.d ? 'linear-gradient(rgba(2,6,23,.10),rgba(2,6,23,.25))' : 'linear-gradient(rgba(15,23,42,.50),rgba(15,23,42,.70))');
     root.classList.add('ldr-has-bg');
     try { localStorage.removeItem('hcBg'); localStorage.setItem('hcBgTheme', th); } catch (e) {}
     return;
