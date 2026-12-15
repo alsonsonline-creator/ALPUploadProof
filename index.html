@@ -94,6 +94,10 @@ body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:v
 .orb{width:112px;height:112px}.orb img{top:14px;left:14px;width:84px;height:84px}
 #ldr h1{margin:18px 0 2px}
 #ldr{transition:opacity .6s,visibility .6s,transform .6s}#ldr.done{transform:scale(1.08)}
+/* Admin background sa loader (nasa likod ng scene at ng text) */
+#ldr::before{content:"";position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity .5s;
+  background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6)),var(--ldr-bg) center/cover no-repeat}
+html.ldr-has-bg #ldr::before{opacity:1}
 </style>
 </head>
 <body>
@@ -164,10 +168,32 @@ function setTheme(c) {
   document.documentElement.style.setProperty('--theme', c);   // body, loader at install button ay sumusunod dito
   try { localStorage.setItem('hcTheme', c); } catch (e) {}
 }
+function setBg(u) {
+  var root = document.documentElement;
+  if (!u) {                                   // walang admin image → theme color lang
+    root.classList.remove('ldr-has-bg'); root.style.removeProperty('--ldr-bg');
+    try { localStorage.removeItem('hcBg'); } catch (e) {}
+    return;
+  }
+  if (!/^https:\/\//i.test(u) || u.length > 1800) return;
+  var safe = u.replace(/["\\\r\n]/g, '');
+  var im = new Image(); im.referrerPolicy = 'no-referrer';
+  im.onload = function () {
+    root.style.setProperty('--ldr-bg', 'url("' + safe + '")');
+    root.classList.add('ldr-has-bg');
+    try { localStorage.setItem('hcBg', u); } catch (e) {}
+  };
+  im.onerror = function () { root.classList.remove('ldr-has-bg'); };
+  im.src = u;
+}
+try { setBg(localStorage.getItem('hcBg')); } catch (e) {}   // agad na lalabas sa susunod na bukas
 try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
 // THEME PREFETCH: tinatanong agad sa Apps Script ang kasalukuyang theme (hindi na hinihintay ang iframe),
 // kaya tama na ang kulay ng loader/status bar kahit unang bukas o bagong device. Kapag walang sagot, mananatili ang naka-save na kulay.
-window.__alsonsTheme = function (d) { setTheme(d && d.color ? d.color : '#dc2626'); };
+window.__alsonsTheme = function (d) {
+  setTheme(d && d.color ? d.color : '#dc2626');
+  if (d && d.bg !== undefined) setBg(d.bg);   // kapag lumang Code.gs pa, hindi ginagalaw
+};
 (function () {
   try {
     var base = (document.querySelector('iframe').getAttribute('src') || '').split('?')[0];
