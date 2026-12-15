@@ -96,7 +96,7 @@ body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:v
 #ldr{transition:opacity .6s,visibility .6s,transform .6s}#ldr.done{transform:scale(1.08)}
 /* Admin background sa loader (nasa likod ng scene at ng text) */
 #ldr::before{content:"";position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity .5s;
-  background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6)),var(--ldr-bg) center/cover no-repeat}
+  background:var(--ldr-ov,linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6))),var(--ldr-bg) center/cover no-repeat}
 html.ldr-has-bg #ldr::before{opacity:1}
 </style>
 </head>
@@ -168,31 +168,51 @@ function setTheme(c) {
   document.documentElement.style.setProperty('--theme', c);   // body, loader at install button ay sumusunod dito
   try { localStorage.setItem('hcTheme', c); } catch (e) {}
 }
-function setBg(u) {
+// Gradient themes ng Admin (kopya ng AGENT_BG_THEMES sa app; c = gradient, d = 1 kung dark)
+var BG_THEMES = {
+  skyMist:{c:'linear-gradient(135deg,#e0f2fe 0%,#f1f5f9 50%,#ffffff 100%)',d:0},
+  sunsetGlow:{c:'linear-gradient(135deg,#fff7ed 0%,#fed7aa 50%,#ffffff 100%)',d:0},
+  freshMint:{c:'linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#ffffff 100%)',d:0},
+  softLavender:{c:'linear-gradient(135deg,#f5f3ff 0%,#ddd6fe 50%,#ffffff 100%)',d:0},
+  warmSand:{c:'linear-gradient(135deg,#fefce8 0%,#fde68a 40%,#ffffff 100%)',d:0},
+  slateDark:{c:'linear-gradient(135deg,#1e293b 0%,#0f172a 60%,#020617 100%)',d:1},
+  coralBlush:{c:'linear-gradient(135deg,#fff1f2 0%,#fecdd3 45%,#ffffff 100%)',d:0},
+  plainWhite:{c:'linear-gradient(135deg,#ffffff 0%,#f8fafc 100%)',d:0}
+};
+function setBg(u, th) {
   var root = document.documentElement;
-  if (!u) {                                   // walang admin image → theme color lang
-    root.classList.remove('ldr-has-bg'); root.style.removeProperty('--ldr-bg');
-    try { localStorage.removeItem('hcBg'); } catch (e) {}
+  if (!u && th && BG_THEMES.hasOwnProperty(th)) {       // gradient theme (walang image)
+    var t = BG_THEMES[th];
+    root.style.setProperty('--ldr-bg', t.c);
+    root.style.setProperty('--ldr-ov', t.d ? 'linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.25))' : 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.65))');
+    root.classList.add('ldr-has-bg');
+    try { localStorage.removeItem('hcBg'); localStorage.setItem('hcBgTheme', th); } catch (e) {}
+    return;
+  }
+  if (!u) {                                   // walang admin bg → theme color lang
+    root.classList.remove('ldr-has-bg'); root.style.removeProperty('--ldr-bg'); root.style.removeProperty('--ldr-ov');
+    try { localStorage.removeItem('hcBg'); localStorage.removeItem('hcBgTheme'); } catch (e) {}
     return;
   }
   if (!/^https:\/\//i.test(u) || u.length > 1800) return;
   var safe = u.replace(/["\\\r\n]/g, '');
   var im = new Image(); im.referrerPolicy = 'no-referrer';
   im.onload = function () {
+    root.style.removeProperty('--ldr-ov');   // image: gamitin ang default na madilim na overlay
     root.style.setProperty('--ldr-bg', 'url("' + safe + '")');
     root.classList.add('ldr-has-bg');
-    try { localStorage.setItem('hcBg', u); } catch (e) {}
+    try { localStorage.setItem('hcBg', u); localStorage.removeItem('hcBgTheme'); } catch (e) {}
   };
   im.onerror = function () { root.classList.remove('ldr-has-bg'); };
   im.src = u;
 }
-try { setBg(localStorage.getItem('hcBg')); } catch (e) {}   // agad na lalabas sa susunod na bukas
+try { setBg(localStorage.getItem('hcBg'), localStorage.getItem('hcBgTheme')); } catch (e) {}   // agad na lalabas sa susunod na bukas
 try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
 // THEME PREFETCH: tinatanong agad sa Apps Script ang kasalukuyang theme (hindi na hinihintay ang iframe),
 // kaya tama na ang kulay ng loader/status bar kahit unang bukas o bagong device. Kapag walang sagot, mananatili ang naka-save na kulay.
 window.__alsonsTheme = function (d) {
   setTheme(d && d.color ? d.color : '#dc2626');
-  if (d && d.bg !== undefined) setBg(d.bg);   // kapag lumang Code.gs pa, hindi ginagalaw
+  if (d && d.bg !== undefined) setBg(d.bg, d.bgTheme);   // kapag lumang Code.gs pa, hindi ginagalaw
 };
 (function () {
   try {
