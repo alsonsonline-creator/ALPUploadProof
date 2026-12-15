@@ -18,11 +18,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Alson's Trading">
 
+<script>
+try{var c=localStorage.getItem('hcTheme');if(/^#[0-9a-f]{6}$/i.test(c||'')){document.documentElement.style.setProperty('--theme',c);document.querySelector('meta[name="theme-color"]').content=c;}}catch(e){}
+</script>
+
+
+
 <style>
 html,body{margin:0;height:100%;overflow:hidden;touch-action:pan-x pan-y}
 iframe{display:block;width:100%;height:100%;border:0;touch-action:pan-x pan-y}
-#install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:#dc2626;color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
-body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:#dc2626}
+#install{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:12px 22px;border:0;border-radius:24px;background:var(--theme,#dc2626);color:#fff;font:600 16px system-ui,sans-serif;white-space:nowrap}
+body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:var(--theme,#dc2626)}
 #ldr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overflow:hidden;text-align:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background-color:inherit;background-image:radial-gradient(circle at 50% 38%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,transparent 40%,rgba(0,0,0,.5));transition:opacity .6s,visibility .6s}
 #ldr.done{opacity:0;visibility:hidden}
 .orb{position:relative;width:160px;height:160px;flex:none}
@@ -80,10 +86,24 @@ setTimeout(ready, 30000);
 function setTheme(c) {
   if (!/^#[0-9a-f]{6}$/i.test(c || '')) return;
   document.querySelector('meta[name="theme-color"]').content = c;
-  document.body.style.background = c;
+  document.documentElement.style.setProperty('--theme', c);   // body, loader at install button ay sumusunod dito
   try { localStorage.setItem('hcTheme', c); } catch (e) {}
 }
 try { setTheme(localStorage.getItem('hcTheme')); } catch (e) {}
+// THEME PREFETCH: tinatanong agad sa Apps Script ang kasalukuyang theme (hindi na hinihintay ang iframe),
+// kaya tama na ang kulay ng loader/status bar kahit unang bukas o bagong device. Kapag walang sagot, mananatili ang naka-save na kulay.
+window.__alsonsTheme = function (d) { setTheme(d && d.color ? d.color : '#dc2626'); };
+(function () {
+  try {
+    var base = (document.querySelector('iframe').getAttribute('src') || '').split('?')[0];
+    if (!base) return;
+    var sc = document.createElement('script');
+    sc.async = true;
+    sc.src = base + '?action=theme&t=' + Date.now();
+    sc.onload = sc.onerror = function () { if (sc.parentNode) sc.parentNode.removeChild(sc); };
+    document.head.appendChild(sc);
+  } catch (e) {}
+})();
 window.addEventListener('message', function (e) {
   if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-reload') location.reload();
   if (/\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.type === 'alsons-theme') { ready(); setTheme(e.data.color); }
