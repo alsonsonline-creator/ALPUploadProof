@@ -47,6 +47,53 @@ body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:v
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (max-height:480px){.orb{width:120px;height:120px}.orb img{top:15px;left:15px;width:90px;height:90px}#ldr h1{margin-top:14px}.bar{margin-top:14px}}
 @media (prefers-reduced-motion:reduce){.orb b,.orb img,#ldr h1{animation:none}}
+
+#ldr .axsc{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#ldr .axdc{position:absolute;bottom:-90px;width:46px;height:60px;border-radius:7px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;overflow:hidden;animation:axRise var(--t) linear var(--d) infinite;will-change:transform,opacity}
+#ldr .axdc::before{content:attr(data-t);position:absolute;left:5px;top:5px;padding:2px 4px;border-radius:3px;font:800 7px/1 system-ui,sans-serif;color:#fff;background:#dc2626}
+#ldr .axdc[data-k=si]::before{background:#2563eb}
+#ldr .axdc[data-k=pp]::before{background:#16a34a}
+#ldr .axdc::after{content:"";position:absolute;left:5px;right:5px;top:19px;bottom:6px;background:repeating-linear-gradient(#cbd5e1 0 2px,transparent 2px 6px)}
+#ldr .axup{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#fde68a;box-shadow:0 0 8px 2px rgba(251,191,36,.8);opacity:0;animation:axUp var(--t) linear var(--d) infinite}
+#ldr .axsp{position:absolute;padding:4px 9px;border:2px solid rgba(255,255,255,.85);border-radius:5px;color:#fff;font:800 10px/1 system-ui,sans-serif;letter-spacing:.12em;opacity:0;animation:axStamp 7s ease-out var(--d) infinite}
+#ldr .axsw{position:relative;margin:16px 0 4px;flex:none;animation:axBob 3.4s ease-in-out infinite}
+#ldr .axsw s{position:absolute;width:15px;height:15px;border:0 solid #fde68a;animation:axFocus 3.4s ease-in-out infinite}
+#ldr .axsw s:nth-of-type(1){left:-9px;top:-9px;border-width:3px 0 0 3px}
+#ldr .axsw s:nth-of-type(2){right:-9px;top:-9px;border-width:3px 3px 0 0}
+#ldr .axsw s:nth-of-type(3){left:-9px;bottom:-9px;border-width:0 0 3px 3px}
+#ldr .axsw s:nth-of-type(4){right:-9px;bottom:-9px;border-width:0 3px 3px 0}
+#ldr .axsd{position:relative;width:112px;height:136px;border-radius:9px;background:#fff;box-shadow:0 16px 36px rgba(0,0,0,.4);overflow:hidden;text-align:left}
+#ldr .axsd b{display:block;margin:0 0 9px;padding:6px 8px;background:var(--theme,var(--sr,#dc2626));color:#fff;font:800 8px/1 system-ui,sans-serif;letter-spacing:.1em}
+#ldr .axsd i{display:block;height:6px;margin:0 9px 7px;border-radius:3px;background:#cbd5e1;transform-origin:left;animation:axLine 3.4s ease-in-out infinite}
+#ldr .axsd::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#fde68a,#fff,#fde68a,transparent);box-shadow:0 0 14px 4px rgba(253,224,71,.75);animation:axBeam 3.4s ease-in-out infinite}
+#ldr .axrp{position:absolute;inset:-4px;border:3px solid #fff;border-radius:13px;opacity:0}
+#ldr .axst{position:absolute;left:50%;top:54%;padding:5px 9px;border:3px solid #16a34a;border-radius:6px;background:rgba(255,255,255,.94);color:#16a34a;font:900 14px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3)}
+#ldr.fin .axst{animation:axThump .45s cubic-bezier(.2,1.5,.4,1) forwards}
+#ldr.fin .axrp{animation:axRip .8s ease-out .25s}
+#ldr.fin .axsw{animation:axShake .35s .22s}
+#ldr.fin .axsd::after{animation:none;opacity:0}
+#ldr.fin .axsd i{animation:none;transform:none}
+@keyframes axRise{0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--r)) scale(var(--s))}12%,82%{opacity:.55}100%{opacity:0;transform:translate3d(var(--x),-118vh,0) rotate(calc(var(--r) * -1)) scale(var(--s))}}
+@keyframes axUp{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-112vh)}}
+@keyframes axStamp{0%{opacity:0;transform:rotate(var(--r)) scale(2.2)}5%{opacity:.85;transform:rotate(var(--r)) scale(.94)}8%{transform:rotate(var(--r)) scale(1)}34%{opacity:.85}44%,100%{opacity:0;transform:rotate(var(--r)) scale(1)}}
+@keyframes axBob{50%{transform:translateY(-5px)}}
+@keyframes axFocus{0%{opacity:0;transform:scale(1.5)}14%,86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@keyframes axLine{0%,6%{transform:scaleX(0)}45%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes axBeam{0%{top:0;opacity:0}8%{opacity:1}50%{top:calc(100% - 3px);opacity:1}60%,100%{top:calc(100% - 3px);opacity:0}}
+@keyframes axThump{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3)}60%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+@keyframes axRip{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+@keyframes axShake{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,0)}}
+@media (max-height:600px){#ldr .axsw{display:none}}
+@media (prefers-reduced-motion:reduce){#ldr .axsc{display:none}#ldr .axsw,#ldr .axsw *{animation:none}}
+#ldr .ms{margin-top:14px;min-height:1.3em;font:600 .9rem system-ui,sans-serif;letter-spacing:.04em;opacity:.92}
+#ldr .pb{position:relative;width:min(260px,70vw);height:6px;margin-top:12px;border-radius:9px;background:rgba(255,255,255,.22)}
+#ldr .pb i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#fbbf24,#fff);transition:width .4s}
+#ldr .pb b{position:absolute;top:-8px;left:0;width:14px;height:20px;margin-left:-7px;border-radius:3px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:left .4s}
+#ldr .pc{margin-top:10px;font:800 .78rem system-ui,sans-serif;letter-spacing:.18em}
+#ldr.ps *{animation-play-state:paused!important}
+.orb{width:112px;height:112px}.orb img{top:14px;left:14px;width:84px;height:84px}
+#ldr h1{margin:18px 0 2px}
+#ldr{transition:opacity .6s,visibility .6s,transform .6s}#ldr.done{transform:scale(1.08)}
 </style>
 </head>
 <body>
@@ -57,7 +104,10 @@ body{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:v
   <div class="orb"><b></b><b></b><img src="icon-192.png?v=2" width="120" height="120" alt=""></div>
   <h1>ALSON’S TRADING</h1>
   <p>Lipa City Branch</p>
-  <div class="bar"><i></i></div>
+  <div id="axslot"></div>
+  <div class="ms"></div>
+  <div class="pb"><i></i><b></b></div>
+  <div class="pc">0%</div>
 </div>
 <button id="install" hidden>I-install ang app</button>
 <script>
@@ -80,7 +130,32 @@ window.addEventListener('appinstalled', function () { btn.hidden = true; });
 </script>
 <script>
 var ldr = document.getElementById('ldr');
-function ready() { ldr.classList.add('done'); }
+function alsonsScene(){
+    var h='',i,q,k=['dr','si','pp'],t=['DR','SI','PROOF'];
+    for(i=0;i<9;i++){q=i%3;h+='<i class="axdc" data-k="'+k[q]+'" data-t="'+t[q]+'" style="left:'+(3+i*11)+'%;--r:'+(((i*37)%40)-20)+'deg;--s:'+(.7+(i%4)*.17).toFixed(2)+';--x:'+((i%2?1:-1)*(16+i*5))+'px;--t:'+(11+(i%4)*2.5)+'s;--d:-'+(i*1.6).toFixed(1)+'s"></i>';}
+    for(i=0;i<12;i++)h+='<b class="axup" style="left:'+((Math.random()*100)|0)+'%;--t:'+(4+Math.random()*4).toFixed(1)+'s;--d:-'+(Math.random()*6).toFixed(1)+'s"></b>';
+    [['DR ✓',8,24,-12],['SI ✓',70,14,9],['PICKED UP ✓',52,76,-7],['PROOF ✓',6,68,8]].forEach(function(s,j){h+='<span class="axsp" style="left:'+s[1]+'%;top:'+s[2]+'%;--r:'+s[3]+'deg;--d:'+(j*1.8)+'s">'+s[0]+'</span>';});
+    return '<div class="axsc" aria-hidden="true">'+h+'</div>';
+}
+function alsonsScan(){
+    var w=[78,60,84,52,70,40],h='<div class="axsw"><s></s><s></s><s></s><s></s><div class="axsd"><b>DR · SI · PROOF</b>';
+    w.forEach(function(x,j){h+='<i style="width:'+x+'%;animation-delay:'+(j*.18).toFixed(2)+'s"></i>';});
+    return h+'</div><u class="axrp"></u><span class="axst">UPLOADED ✓</span></div>';
+}
+document.getElementById('axslot').outerHTML = alsonsScan();
+ldr.insertAdjacentHTML('afterbegin', alsonsScene());
+var fin = false, pct = 0, mi = 0, M = ['Scanning DR / SI…', 'Securing Proof of Pick-Up…', 'Syncing your records…', 'Almost there…'];
+var pbI = ldr.querySelector('.pb i'), pbB = ldr.querySelector('.pb b'), pcT = ldr.querySelector('.pc'), msT = ldr.querySelector('.ms');
+function setP(v) { pct = v; pbI.style.width = v + '%'; pbB.style.left = v + '%'; pcT.textContent = Math.round(v) + '%'; }
+msT.textContent = M[0];
+var tk = setInterval(function () { if (!fin) setP(pct + (92 - pct) * 0.045); }, 120);
+var mt = setInterval(function () { if (fin) return; mi = Math.min(mi + 1, M.length - 1); msT.textContent = M[mi]; }, 2000);
+document.addEventListener('visibilitychange', function () { ldr.classList.toggle('ps', document.hidden); });
+function ready() {
+  if (fin) return; fin = true; clearInterval(tk); clearInterval(mt);
+  setP(100); msT.textContent = 'Upload complete'; ldr.classList.add('fin');
+  setTimeout(function () { ldr.classList.add('done'); }, 1100);
+}
 document.querySelector('iframe').addEventListener('load', function () { setTimeout(ready, 8000); });
 setTimeout(ready, 30000);
 function setTheme(c) {
